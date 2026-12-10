@@ -450,7 +450,7 @@ class PaymentAccessibilityService : AccessibilityService() {
 
     /** gate 放行 → 入管道（预筛 → 入账协调者，与 NLS/SMS 同一套）。 */
     private fun routeToPrefilter(admission: Admission.Captured, packageName: String) {
-        appLogger.info("A11Y", "✓识别支付页: ${admission.capture.fullText} pkg=$packageName")
+        appLogger.info("A11Y", "✓识别支付页: ${com.aibill.android.util.AppLogger.redact(admission.capture.fullText)} pkg=$packageName")
         ingress.admit(admission.capture)
     }
 

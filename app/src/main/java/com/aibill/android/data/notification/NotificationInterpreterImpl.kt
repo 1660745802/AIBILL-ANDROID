@@ -60,7 +60,7 @@ class NotificationInterpreterImpl @Inject constructor(
 
     override suspend fun read(capture: Capture): ParseOutcome {
         if (!userPreferences.aiParseEnabled.first()) {
-            appLogger.info("NLS", "AI关闭，丢弃: ${capture.fullText.take(30)}")
+            appLogger.info("NLS", "AI关闭，丢弃: ${AppLogger.redact(capture.fullText)}")
             return ParseOutcome.Disabled
         }
 
@@ -71,7 +71,7 @@ class NotificationInterpreterImpl @Inject constructor(
         val learnedCategoryId = categoryLearningEngine.matchCategory(capture.fullText)
 
         return try {
-            appLogger.info("NLS", "调AI: pkg=${capture.packageName} text=${capture.fullText.take(30)}")
+            appLogger.info("NLS", "调AI: pkg=${capture.packageName} text=${AppLogger.redact(capture.fullText)}")
             val cleanedText = cleanMarketingSuffix(capture.fullText)
             // 带上上下文（§2）：channel/source 供服务端归因，received_at 让「今天」按
             // **通知到达时刻**算（跨午夜迟发不会记到明天），title/body 供后续判定用。

@@ -54,12 +54,6 @@ class SmsReceiverService : BroadcastReceiver() {
 
         val fullText = messages.joinToString("") { it.messageBody ?: "" }
         val sender = messages.firstOrNull()?.originatingAddress.orEmpty()
-        val now = System.currentTimeMillis()
-        val receivedAt = messages.firstOrNull()
-            ?.timestampMillis
-            ?.takeIf { it > 0L }
-            ?.coerceAtMost(now)
-            ?: now
 
         captureFunnelStats.recordReceived(SourceChannel.SMS)
         if (fullText.isBlank()) {
@@ -79,7 +73,9 @@ class SmsReceiverService : BroadcastReceiver() {
                 packageName = "sms:$sender",
                 title = sender,
                 fullText = fullText,
-                receivedAt = receivedAt,
+                // 与 NLS 同口径：receivedAt = 到达时刻（预筛窗口与账单日期锚点的「现在」）。
+                // timestampMillis 是 SMSC/发送方时钟，可能偏差数小时甚至数天，不能作口径。
+                receivedAt = System.currentTimeMillis(),
             )
         ).invokeOnCompletion { pendingResult.finish() }
     }

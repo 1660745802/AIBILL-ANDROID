@@ -80,23 +80,23 @@
 | 失败计数持久化 | 漏斗计数 2s 合并落 DataStore，进程重启恢复、上报后清 |
 | 首启静默失效引导 | 首页持续卡片：NLS 未授权→「自动记账当前不会工作」；A11Y / 电池白名单缺失→「能力不完整」+ 一键去设置 |
 | 角标语义 | 角标只计可审的 `parsed`；历史 `raw` 展示但不可审、不计入 |
+| 日志脱敏 | 通知/短信原文进 `app_logs` 前统一 `AppLogger.redact`（前 12 字 + 长度 + SHA-256 前 8 位）；全文只留 `notification_records`（待审展示），「日志导出」天然脱敏，无原始导出路径。`NotificationInterpreterImpl` / `PaymentAccessibilityService` 三处原文日志已收口 |
+| 金额 / 待审卡读屏语义 | `AmountText` / `AmountHero` / `TrendIndicator` 加 `contentDescription`（「支出 32.50 元」，隐私模式不报数）；待审卡信息行 `semantics(mergeDescendants=true)` 组合「来自微信、支出 32.50、待确认」，确认/忽略按钮保持各自可聚焦；装饰 emoji `clearAndSetSemantics` |
 
 ### 6.2 待做（按优先级）
 
 | # | 级别 | 缺口 | 现状 / 证据 | 修法与代价 |
 |---|---|---|---|---|
-| 1 | P1 合规 | 通知**全文进持久日志**并随「日志导出」外发 | `NotificationInterpreterImpl` 调 AI 的日志已截前 30 字，但 `notification_records.content` 仍存全文；`AppLogger.exportAsText()` **未脱敏**（`app_logs` 上限 5000 条 / 2 天）。`notificationPrivacy` 只遮通知栏，不遮日志 | 日志统一「长度 + 前 N 字 + hash」；导出提供「脱敏」为默认、原始导出卖二次确认。低 |
-| 2 | P1 存量 | 历史 `raw` 待审**不可审** | AI 失败已不再写 `raw`，但老用户 DB 里的 `raw` 行仍在列表（无金额/分类，确认要手输金额） | 历史 `raw` 折叠区 + 「一键忽略全部历史未解析条目」，或把原文大字号展示。勿用正则预填后自动入账（原则 1）。低-中，需产品决策 |
-| 3 | P2 指标 | 「AI 判为非账」**无客户端计数** | `PrefilterStats`（预筛拦了什么）与 `CaptureFunnelStats`（捕获层漏斗）已埋点；`ParseOutcome.NotATransaction` 无本地计数 → 「放行了多少噪声」不可见 | 加 `client_only.not_a_bill`（按渠道）；服务端已有 `not_a_bill_*` 可对齐。低 |
-| 4 | P2 打扰 | **每条自动入账都发 HIGH 打扰通知** | `createNotificationChannel` 用 `IMPORTANCE_HIGH`，成功与待审通知都是 heads-up + 震动/铃声；高频消费者一天被打扰几十次 | 注意力分级（小额/重复商户静默，只留角标；大额/异常才 heads-up），或提供开关。中 |
-| 5 | P2 存储 | `notification_records` **只增不减** | ARCHITECTURE §12.1#3：无清理窗口，唯一清空是换号/换服务器；`ignored` / `raw` / `auth_replayed` 永久残留 | 后台加「只清终态行」窗口（如 `ignored`/`auth_replayed` > 30 天、`confirmed` > 90 天），纯 `DELETE`、无迁移。低，需定保留期 |
-| 6 | P2 可访问性 | 金额 / 卡片**读屏语义缺失** | `AmountText` 无 `contentDescription`；待审卡用通知首字当图标；整体缺少「来自微信、支出 32.50、待确认」的组合语义 | 金额加 `contentDescription`；待审卡 `semantics(mergeDescendants=true)` + 组合描述；图标 `contentDescription=null`。低 |
-| 7 | P2 可见性 | 「今天漏没漏账」**无日常可见指标** | 漏斗/预筛统计只在设置页「日志导出」文本里；首页只有今日流水 + 待确认角标 | 首页/设置页轻量健康摘要（今日自动识别 / 待确认 / 解析失败），依赖持久化计数。中 |
-| 8 | P3 | 跨设备 / 多账号：本地缓存**不留不迁且无提示** | 换号/首登/换服务器取消在途识别并按 4 张表清空（含 `notification_records`）；换手机不迁移 → 待审池 / 已确认缓存 / 分类学习可能丢失 | 换号/换服务器前提示「本地待审 M 条将清空」；文档写明「本地缓存不跨设备」。低 |
-| 9 | P3 | 三条确认路径的**学习语义不统一** | 弹窗直接确认不学习、带备注才学；通知中心带编辑才学 → 削弱原则 4「必须学习」 | 统一为「带分类完成一次确认即学习」。中 |
-| 10 | P2 产品 | **预算 / 控制** | 记账的下一步必然是「管住」；服务端 API 已有，客户端无 UI | 预算设置 + 超支提醒。中 |
-| 11 | P2 产品 | **对账 / 导出** | 自部署用户总要和账单对一次 | 账单对账视图 + 导出（CSV）。中 |
-| 12 | P3 稳定性 | 通知 id / PendingIntent requestCode 空间互相侵轧 | `notificationId = recordId.toInt()`（Long 截断）；确认回执 id 再 +10 万偏移，与「另一条真实记录」的确认通知同 id（后者覆盖前者）；PendingIntents 按 `recordId / +1万 / +2万 / +3万` 分段，记录过万后跨记录撞码（`FLAG_UPDATE_CURRENT` 覆盖 → 按钮可能作用到别的记录）；NLS 断连通知 id=-1 与 receiver 的「无效 id」哨兵同值 | id 空间按用途分段（高位段 × 常量 + 低位 recordId），哨兵改专用常量。低；触发阈值极高（≥1 万条记录且两张久悬通知同时存活），当前零报告 |
+| 1 | P1 存量 | 历史 `raw` 待审**不可审** | AI 失败已不再写 `raw`，但老用户 DB 里的 `raw` 行仍在列表（无金额/分类，确认要手输金额） | 历史 `raw` 折叠区 + 「一键忽略全部历史未解析条目」，或把原文大字号展示。勿用正则预填后自动入账（原则 1）。低-中，需产品决策 |
+| 2 | P2 指标 | 「AI 判为非账」**无客户端计数** | `PrefilterStats`（预筛拦了什么）与 `CaptureFunnelStats`（捕获层漏斗）已埋点；`ParseOutcome.NotATransaction` 无本地计数 → 「放行了多少噪声」不可见 | 加 `client_only.not_a_bill`（按渠道）；服务端已有 `not_a_bill_*` 可对齐。低 |
+| 3 | P2 打扰 | **每条自动入账都发 HIGH 打扰通知** | `createNotificationChannel` 用 `IMPORTANCE_HIGH`，成功与待审通知都是 heads-up + 震动/铃声；高频消费者一天被打扰几十次 | 注意力分级（小额/重复商户静默，只留角标；大额/异常才 heads-up），或提供开关。中 |
+| 4 | P2 存储 | `notification_records` **只增不减** | ARCHITECTURE §12.1#3：无清理窗口，唯一清空是换号/换服务器；`ignored` / `raw` / `auth_replayed` 永久残留 | 后台加「只清终态行」窗口（如 `ignored`/`auth_replayed` > 30 天、`confirmed` > 90 天），纯 `DELETE`、无迁移。低，需定保留期 |
+| 5 | P2 可见性 | 「今天漏没漏账」**无日常可见指标** | 漏斗/预筛统计只在设置页「日志导出」文本里；首页只有今日流水 + 待确认角标 | 首页/设置页轻量健康摘要（今日自动识别 / 待确认 / 解析失败），依赖持久化计数。中 |
+| 6 | P3 | 跨设备 / 多账号：本地缓存**不留不迁且无提示** | 换号/首登/换服务器取消在途识别并按 4 张表清空（含 `notification_records`）；换手机不迁移 → 待审池 / 已确认缓存 / 分类学习可能丢失 | 换号/换服务器前提示「本地待审 M 条将清空」；文档写明「本地缓存不跨设备」。低 |
+| 7 | P3 | 三条确认路径的**学习语义不统一** | 弹窗直接确认不学习、带备注才学；通知中心带编辑才学 → 削弱原则 4「必须学习」 | 统一为「带分类完成一次确认即学习」。中 |
+| 8 | P2 产品 | **预算 / 控制** | 记账的下一步必然是「管住」；服务端 API 已有，客户端无 UI | 预算设置 + 超支提醒。中 |
+| 9 | P2 产品 | **对账 / 导出** | 自部署用户总要和账单对一次 | 账单对账视图 + 导出（CSV）。中 |
+| 10 | P3 稳定性 | 通知 id / PendingIntent requestCode 空间互相侵轧 | `notificationId = recordId.toInt()`（Long 截断）；确认回执 id 再 +10 万偏移，与「另一条真实记录」的确认通知同 id（后者覆盖前者）；PendingIntents 按 `recordId / +1万 / +2万 / +3万` 分段，记录过万后跨记录撞码（`FLAG_UPDATE_CURRENT` 覆盖 → 按钮可能作用到别的记录）；NLS 断连通知 id=-1 与 receiver 的「无效 id」哨兵同值 | id 空间按用途分段（高位段 × 常量 + 低位 recordId），哨兵改专用常量。低；触发阈值极高（≥1 万条记录且两张久悬通知同时存活），当前零报告 |
 
 **已明确不做**（避免反复讨论）见 §七。
 

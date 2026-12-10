@@ -111,6 +111,24 @@ class AppLogger @Inject constructor(
         /** 日志表保留条数上限 */
         const val MAX_LOG_ROWS = 5_000
 
+        /**
+         * 通知/短信原文进持久日志前的统一脱敏：「前 N 字 + 长度 + hash」。
+         *
+         * 原文全文只留在 notification_records（待审池展示用），**不进 app_logs**，
+         * 因此「日志导出」天然脱敏，不存在需要二次确认的原始导出路径
+         * （PRODUCT.md §6.1（日志脱敏））。hash 用 SHA-256 前 8 位，跨版本稳定，便于把
+         * 多条日志关联到同一条通知，而不泄露完整金额/商户。
+         */
+        fun redact(text: String, headChars: Int = 12): String {
+            val head = text.take(headChars)
+            val ellipsis = if (text.length > headChars) "…" else ""
+            val hash = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(text.toByteArray(Charsets.UTF_8))
+                .joinToString("") { "%02x".format(it) }
+                .take(8)
+            return "「$head$ellipsis」(len=${text.length}, hash=$hash)"
+        }
+
         private val EXPORT_TIME_FORMAT: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
         private val LOG_TIME_FORMAT: DateTimeFormatter =
