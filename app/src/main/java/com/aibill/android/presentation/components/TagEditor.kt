@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,16 +90,9 @@ fun TagEditor(
         ) {
             tags.forEach { tag ->
                 AppChip(
-                    text = tag,
                     selected = true,
                     onClick = { onTagsChanged(tags - tag) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = "移除",
-                            modifier = Modifier.size(Tokens.IconSize.xs),
-                        )
-                    },
+                    label = tag,
                 )
             }
             OutlinedTextField(
@@ -137,7 +127,6 @@ fun TagEditor(
             ) {
                 suggestions.forEach { suggestion ->
                     AppChip(
-                        text = suggestion,
                         selected = false,
                         onClick = {
                             if (suggestion !in tags) {
@@ -145,6 +134,7 @@ fun TagEditor(
                             }
                             input = ""
                         },
+                        label = suggestion,
                     )
                 }
             }
