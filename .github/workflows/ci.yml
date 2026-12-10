@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    name: Build & Test (JDK 17)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', '**/gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      # ===== 静态分析（detekt）=====
+      # 存量 issues 已清零，app/build.gradle.kts 的 ignoreFailures=false 会直接阻断失败。
+      - name: Detekt static analysis
+        run: ./gradlew :app:detekt --no-daemon
+
+      - name: Upload detekt report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-report
+          path: android/app/build/reports/detekt/
+          retention-days: 14
+
+      # ===== 测试 + 覆盖率 =====
+      # 覆盖率门禁跑的是 **koverVerifyDebug / koverHtmlReportDebug**（只认 debug 变体），
+      # 不是 `koverVerify` / `koverHtmlReport`：后两者在 Kover 0.9.0 里跨变体聚合，
+      # 会把 `testReleaseUnitTest` 拖进任务图，而 release 变体有 2 个**已知失败**
+      # （`compose-ui-test-manifest` 只进 debug 清单，根因见 docs/android/ARCHITECTURE.md §12.3），
+      # 于是门禁被一个刻意不修的变体差异绑架。
+      # 规则本身（minBound）挂在 `kover { reports { variant("debug") { } } }`，
+      # 见 app/build.gradle.kts。产物路径仍是 app/build/reports/kover/html/。
+      - name: Unit test + Kover coverage gate (line ≥ 9%)
+        run: ./gradlew :app:testDebugUnitTest :app:koverHtmlReportDebug :app:koverVerifyDebug --no-daemon
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: android/app/build/reports/kover/html/
+          retention-days: 14
+
+      # ===== 构建 APK =====
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7

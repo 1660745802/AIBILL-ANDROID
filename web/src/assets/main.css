@@ -1,0 +1,953 @@
+@import 'tailwindcss';
+
+/* ═══════════════════════════════════════════════════════════
+   仪表读数 · Instrument
+   一条主轴：钱是读数，不是文档。
+   界面上半部分是一块深色仪表面（bezel），读数、刻度带、指针
+   都在上面；下半部分是安静的、方正的、密排的内容区。
+   个性来自「深色仪表面嵌在浅色页面里」这个对比和刻度结构，
+   不来自暗色底 + 荧光色（那是通用套路）。
+   ═══════════════════════════════════════════════════════════ */
+
+/* ═══ 字体：自托管 IBM Plex（latin），中文落系统栈 ═══
+   Plex Mono 是这套设计的灵魂：所有读数、表格数字、邀请码、日志
+   都用它。中文字体不自托管（每个字重 300–700KB，个性也不靠
+   中文字形承载），落 PingFang SC / 鸿蒙 / 思源黑体。        */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-Regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-Medium.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-SemiBold.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  /* ── 墨 ink：文字层级 ── */
+  --color-ink-1: #171b1f;   /* 标题 */
+  --color-ink-2: #454e56;   /* 正文 */
+  --color-ink-3: #7b848c;   /* 次要 */
+  --color-ink-4: #a3abb2;   /* 占位 / 极弱 */
+
+  /* ── 石 action：填充（按钮 / FAB / 选中条 / 指针） ── */
+  --color-action: #2b333a;
+  --color-action-hover: #1e252b;
+  --color-action-soft: #e3e7ea;
+  --color-action-fg: #ffffff;
+  --color-on-tone: #ffffff;
+
+  /* ── 反相 inverse：主操作专用底色 ──
+     仪表上的黑色按钮在浅色系统里是最高对比，在深色系统里会变成
+     「深底压深底」而退到背景里。所以主操作单独给一组会翻转的 token：
+     浅色系统 = 仪表黑 + 白字，深色系统 = 亮石墨 + 暗字。
+     主操作必须是画面里对比最强的东西，不能分模式变弱。            */
+  --color-inverse: #171b1f;
+  --color-inverse-hover: #0b0e11;
+  --color-inverse-fg: #ffffff;
+
+  /* ── 纸 paper：表面层级 ── */
+  --color-paper: #eceff1;        /* 页面 */
+  --color-paper-raised: #ffffff; /* 浮层 / 表格底 */
+  --color-paper-sunk: #e4e8eb;   /* 输入框 / 槽 */
+  --color-paper-hover: #f1f4f5;  /* 行 hover */
+
+  /* ── 线 rule ── */
+  --color-rule: #d6dce0;
+  --color-rule-strong: #b9c1c7;
+  --color-rule-faint: #e7ebed;
+
+  /* ── 语义（页面内）：颜色只表达含义 ── */
+  --color-expense: #c0392f;
+  --color-expense-soft: #fbeceb;
+  --color-expense-line: #f0c7c3;
+  --color-income: #1c7a52;
+  --color-income-soft: #e6f3ec;
+  --color-income-line: #b6dbc9;
+  --color-warn: #a86312;
+  --color-warn-soft: #fbf2e1;
+  --color-warn-line: #ead4a8;
+  --color-info: #2a5d8c;
+  --color-info-soft: #e8eff6;
+  --color-info-line: #c1d5e6;
+
+  /* ── 仪表面 bezel：恒定深色，系统浅色时也是深色 ──
+     真实仪表盘在日光下依然是黑面。个性靠它跟浅色页面的对比，
+     靠刻度和指针，不靠「整个 App 变暗」。                        */
+  --color-bezel: #171b1f;
+  --color-bezel-panel: #1e242a;
+  --color-bezel-sunk: #101418;
+  --color-notch: #2b333a;        /* 刻度 */
+  --color-notch-on: #6a7883;     /* 刻度亮（已过区间） */
+  --color-readout: #e9eef2;      /* 读数白 */
+  --color-readout-2: #8b98a3;    /* 读数次要 */
+  --color-readout-3: #5d6975;    /* 读数最弱 / 刻度标签 */
+  --color-amber: #e0a34a;        /* 警戒（80%+ / 目标未达） */
+  --color-redline: #e0574b;      /* 红区（超支 / 负资产） */
+  --color-ok: #46b08c;           /* 达标 */
+
+  /* ── 圆角：仪表是方的，只给指针帽/开关/头像留圆 ── */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  /* ── 字体 ── */
+  --font-sans:
+    'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Source Han Sans SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', ui-monospace, monospace;
+
+  /* ── 阴影：只给浮层，且比上一版更收敛 ── */
+  --shadow-pop:
+    0 2px 6px -1px rgb(0 0 0 / 0.1), 0 18px 44px -18px rgb(0 0 0 / 0.32);
+  /* 仪表面自己的「面板感」用内高光，不投影 */
+  --shadow-bezel: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* ═══ 深色系统：页面换一张纸，仪表面只降一档 ═══ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink-1: #e6ebef;
+    --color-ink-2: #b6bec5;
+    --color-ink-3: #838c94;
+    --color-ink-4: #5c656c;
+    --color-action: #ccd4da;
+    --color-action-hover: #e0e6ea;
+    --color-action-soft: #242a30;
+    --color-action-fg: #14181c;
+    --color-on-tone: #14181c;
+    --color-inverse: #dfe5e9;
+    --color-inverse-hover: #f2f5f7;
+    --color-inverse-fg: #14181c;
+    --color-paper: #121518;
+    --color-paper-raised: #191d21;
+    --color-paper-sunk: #0e1113;
+    --color-paper-hover: #1f2429;
+    --color-rule: #272c31;
+    --color-rule-strong: #383f46;
+    --color-rule-faint: #1c2024;
+    --color-expense: #ff7d70;
+    --color-expense-soft: #2a1715;
+    --color-expense-line: #4d2622;
+    --color-income: #4fd3a0;
+    --color-income-soft: #0f231b;
+    --color-income-line: #1e4a37;
+    --color-warn: #efb257;
+    --color-warn-soft: #2a2013;
+    --color-warn-line: #4a3a1c;
+    --color-info: #79b3ea;
+    --color-info-soft: #131f2a;
+    --color-info-line: #23394c;
+    /* 仪表面比浅色系统下再暗一档，避免和深色页面糊在一起 */
+    --color-bezel: #0f1216;
+    --color-bezel-panel: #171b20;
+    --color-bezel-sunk: #0a0c0f;
+    --color-notch: #262d34;
+    --color-notch-on: #5a6771;
+    --color-readout: #e9eef2;
+    --color-readout-2: #8b98a3;
+    --color-readout-3: #5d6975;
+    --shadow-pop:
+      0 2px 6px -1px rgb(0 0 0 / 0.5), 0 18px 44px -18px rgb(0 0 0 / 0.8);
+  }
+}
+
+/* ═══════════════ 基础 ═══════════════ */
+* { -webkit-tap-highlight-color: transparent; }
+
+/* 声明页面支持明暗两套：日期选择器、下拉弹层、滚动条、数字框等原生控件
+   才会跟着系统变暗。不写这行，深色模式下它们仍是一片刺眼的白。 */
+:root { color-scheme: light dark; }
+
+/* 预留滚动条槽：`.app-content` 是 `max-width + margin-inline:auto` 居中的，页面高度随路由变化时
+   （管理员切 tab 尤其明显）竖向滚动条会**出现/消失**，可用宽度变 ~15px → 居中内容整体平移 ~7px
+   （「切 tab 列表位置不固定」）。`stable` 让滚动条空间恒定占用，内容不再随滚动条跳。 */
+@media (min-width: 1024px) {
+  html { scrollbar-gutter: stable; }
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+/* 读数：等宽 + 紧字距，数字必须能竖着扫一列 */
+.amt {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  letter-spacing: -0.02em;
+}
+.amt-hero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+::selection { background: var(--color-action); color: var(--color-action-fg); }
+
+/* ═══════════════════════════════════════════════════════════
+   仪表面 · Bezel
+   读数、刻度带、指针都在这里。深色恒定，不随系统变。
+   ═══════════════════════════════════════════════════════════ */
+.bezel {
+  position: relative;
+  background: var(--color-bezel);
+  color: var(--color-readout);
+  box-shadow: var(--shadow-bezel);
+  border: 1px solid color-mix(in srgb, var(--color-readout) 14%, transparent);
+  border-radius: var(--radius-md);
+}
+
+/* 仪表面上的分区：靠一道内凹的槽，不靠卡片 */
+.bezel-cell {
+  position: relative;
+  padding: 0.875rem 1rem 0.75rem;
+  min-width: 0;
+}
+.bezel-cell + .bezel-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--color-readout) 10%, transparent);
+}
+
+/* 读数标签：仪表上的字段名 */
+.readout-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-readout-3);
+  white-space: nowrap;
+}
+.readout-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--color-readout);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.readout-sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-readout-2);
+  white-space: nowrap;
+}
+
+/* 语义读数：红区 / 警戒 / 达标 */
+.readout-amber { color: var(--color-amber); }
+.readout-redline { color: var(--color-redline); }
+.readout-ok { color: var(--color-ok); }
+
+/* ── 刻度带 gauge：仪表的身份 ──
+   刻度由 repeating-gradient 生成（不写死 DOM），指针是 2px 竖条。
+   刻度**不随指针变色**：整条刻度是量程，指针是唯一在动的东西。
+   之前试过「已过区间点亮」，结果整条读起来像条形码，反而看不清指针。
+   量程由调用方给出；没有有意义量程的数字不给刻度带。              */
+.gauge {
+  position: relative;
+  height: 1.25rem;
+  margin-top: 0.5rem;
+  user-select: none;
+}
+/* 底轴 + 刻度：每 6.25% 一根小刻度，每 25% 一根长刻度 */
+.gauge::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-readout) 22%, transparent);
+}
+.gauge::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 7px;
+  background-image:
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--color-readout) 26%, transparent) 0 1px, transparent 1px 6.25%),
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--color-readout) 46%, transparent) 0 1px, transparent 1px 25%);
+  background-size: 100% 4px, 100% 7px;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+/* 红区：刻度面之上的斜纹带，一眼看出「到这里就危险了」 */
+.gauge-redline {
+  position: absolute;
+  bottom: 0;
+  height: 7px;
+  left: calc(var(--gauge-red-start, 100) * 1%);
+  right: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-redline) 45%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--color-redline) 60%, transparent);
+}
+/* 指针：2px 竖条 + 顶部帽 */
+.gauge-needle {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--gauge-pos, 0) * 1%);
+  width: 2px;
+  height: 14px;
+  background: var(--color-readout);
+  transform: translateX(-1px);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gauge-needle::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-radius: 1px;
+}
+.gauge-needle-amber { background: var(--color-amber); }
+.gauge-needle-redline { background: var(--color-redline); }
+.gauge-needle-ok { background: var(--color-ok); }
+/* 目标刻度：虚线到轴，标签浮在轴上方 */
+.gauge-target {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--gauge-target, 0) * 1%);
+  width: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--color-readout) 40%, transparent);
+  height: 14px;
+}
+.gauge-target-label {
+  position: absolute;
+  bottom: 15px;
+  left: calc(var(--gauge-target, 0) * 1%);
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.02em;
+  color: var(--color-readout-3);
+  white-space: nowrap;
+}
+/* 量程端点写清楚，避免指针含义不明 */
+.gauge-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  line-height: 1.4;
+  color: var(--color-readout-3);
+  margin-top: 0.125rem;
+}
+.gauge-scale span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gauge-scale span:last-child { text-align: right; }
+
+/* 窄屏：量程端点和目标标签都让位给读数本身。
+   必须写在全局而不是 InstrumentCluster 的 scoped 样式里——
+   Gauge.vue 是片段根组件（两个根节点），父组件的 scope id 传不进去。 */
+@media (max-width: 1023px) {
+  .gauge-scale, .gauge-target-label { display: none; }
+  .gauge { margin-top: 0.375rem; }
+}
+
+/* ═══════════════ 表面（页面区，安静、方正） ═══════════════ */
+.surface {
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+}
+.surface-flush { padding: 0; overflow: hidden; }
+
+.sheet {
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6875rem 0.875rem;
+  border-top: 1px solid var(--color-rule-faint);
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.12s ease;
+}
+.sheet-row:first-child { border-top: 0; }
+.sheet-row-click { cursor: pointer; }
+.sheet-row-click:hover { background: var(--color-paper-hover); }
+.sheet-row-active { background: var(--color-paper-hover); }
+
+/* 栏头：文字 + 延伸发丝线 */
+.ledger-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ledger-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-rule);
+}
+.ledger-label-solid::after { display: none; }
+
+/* 压边：双线改成「实线 + 1px 亮缝」，仪表面板的接缝，不是会计纸 */
+.double-rule {
+  border-bottom: 1px solid var(--color-rule-strong);
+  box-shadow: 0 2px 0 -1px var(--color-rule);
+}
+
+/* 刻度底纹：内容区背景的极淡工程网格（不再是纸纹横格） */
+.paper-ruled {
+  background-image:
+    linear-gradient(90deg, var(--color-rule-faint) 1px, transparent 1px);
+  background-size: 24px 100%;
+  background-position: left top;
+  opacity: 0.55;
+}
+
+/* ═══════════════ 按钮 ═══════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease;
+}
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--color-action);
+  color: var(--color-action-fg);
+}
+.btn-primary:hover:not(:disabled) { background: var(--color-action-hover); }
+.btn-primary:active:not(:disabled) { transform: translateY(0.5px); }
+
+.btn-outline {
+  background: var(--color-paper-raised);
+  color: var(--color-ink-2);
+  border-color: var(--color-rule-strong);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--color-paper-hover);
+  border-color: var(--color-ink-3);
+}
+
+.btn-quiet { background: transparent; color: var(--color-ink-3); }
+.btn-quiet:hover:not(:disabled) {
+  background: var(--color-paper-hover);
+  color: var(--color-ink-1);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--color-expense);
+  border-color: var(--color-expense-line);
+}
+.btn-danger:hover:not(:disabled) { background: var(--color-expense-soft); }
+
+.btn-sm { height: 1.75rem; padding: 0 0.5rem; font-size: 0.75rem; }
+.btn-lg { height: 2.75rem; padding: 0 1.25rem; font-size: 0.9375rem; }
+.btn-block { width: 100%; }
+.btn-icon { width: 2.125rem; padding: 0; }
+.btn-icon.btn-sm { width: 1.75rem; }
+
+/* ═══════════════ 表单 ═══════════════ */
+.field-label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-3);
+  margin-bottom: 0.375rem;
+}
+/* ⚠️ `.field` 的**宽度**放进 `@layer components`：Tailwind 的 `utilities` 层排在 components 之后，
+   于是 `.field w-auto` / `.field w-56`（Tailwind）能覆盖它。此前 `width:100%` 写在**无 layer** 的 CSS 里，
+   会压过 Tailwind 的 utilities 层 → 全站 `.field` 上的 `w-*` 全部失效（select/输入框被撑成 100% 宽）。
+   只放**宽度**：`.field` 的其余属性留在无 layer，避免 `text-*`/`h-*` 等 utility 突然也能覆盖它、牵连全站。 */
+@layer components {
+  .field { width: 100%; }
+}
+.field {
+  height: 2.375rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-paper-sunk);
+  color: var(--color-ink-1);
+  font-family: inherit;
+  font-size: 0.875rem;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+textarea.field { height: auto; padding: 0.625rem 0.75rem; resize: vertical; line-height: 1.55; }
+select.field {
+  appearance: none;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b848c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 14px;
+  cursor: pointer;
+}
+.field::placeholder { color: var(--color-ink-4); }
+.field:hover:not(:disabled) { border-color: var(--color-ink-4); }
+.field:focus,
+.field:focus-visible {
+  outline: none;
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-action) 18%, transparent);
+}
+.field:disabled { background: var(--color-rule-faint); color: var(--color-ink-4); cursor: not-allowed; }
+.field-invalid { border-color: var(--color-expense); }
+.field-invalid:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-expense) 20%, transparent); }
+.field-hint { font-size: 0.6875rem; color: var(--color-ink-3); margin-top: 0.3125rem; }
+.field-error { font-size: 0.6875rem; color: var(--color-expense); margin-top: 0.3125rem; }
+
+/* ── 数字输入框：去掉浏览器画的上下微调箭头 ──
+   金额/数量框要的是「键盘给数字」，不是一对容易被误点的步进按钮：
+   桌面端很碍眼，鼠标滚轮划过还会静默改数。
+   语义仍然是 type=number —— 数字键盘、min/max/step、输入校验都保留，
+   只是不画那两个箭头。放全局一处，避免每个组件各写一遍。 */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ═══════════════ 标记 chip ═══════════════ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-raised);
+  color: var(--color-ink-3);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.chip:hover { border-color: var(--color-ink-4); color: var(--color-ink-2); }
+.chip-active {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-action-fg);
+}
+.chip-active:hover { color: var(--color-action-fg); border-color: var(--color-action); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border: 1px solid var(--color-rule);
+  color: var(--color-ink-3);
+  background: var(--color-paper-sunk);
+  white-space: nowrap;
+}
+.badge-expense { color: var(--color-expense); background: var(--color-expense-soft); border-color: var(--color-expense-line); }
+.badge-income  { color: var(--color-income);  background: var(--color-income-soft);  border-color: var(--color-income-line); }
+.badge-warn    { color: var(--color-warn);    background: var(--color-warn-soft);    border-color: var(--color-warn-line); }
+.badge-info    { color: var(--color-info);    background: var(--color-info-soft);    border-color: var(--color-info-line); }
+.badge-ink     { color: var(--color-action-fg); background: var(--color-action); border-color: var(--color-action); }
+
+/* ═══════════════ 分段控件 ═══════════════ */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-sunk);
+  border: 1px solid var(--color-rule);
+}
+.segmented-item {
+  padding: 0.3125rem 0.75rem;
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink-3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.segmented-item:hover { color: var(--color-ink-1); }
+.segmented-item-active {
+  background: var(--color-paper-raised);
+  color: var(--color-ink-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+/* ═══════════════ 计量条（页面内，比 gauge 轻） ═══════════════ */
+.meter {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-paper-sunk);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ═══════════════ 金额语义 ═══════════════ */
+.amt-expense { color: var(--color-expense); }
+.amt-income { color: var(--color-income); }
+.amt-neutral { color: var(--color-ink-1); }
+.amt-muted { color: var(--color-ink-3); }
+
+.delta-up { color: var(--color-expense); }
+.delta-down { color: var(--color-income); }
+
+/* ═══════════════ 提示条 ═══════════════ */
+.notice {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-sunk);
+  font-size: 0.8125rem;
+  color: var(--color-ink-2);
+  align-items: flex-start;
+}
+.notice-warn { background: var(--color-warn-soft); border-color: var(--color-warn-line); color: var(--color-warn); }
+.notice-danger { background: var(--color-expense-soft); border-color: var(--color-expense-line); color: var(--color-expense); }
+.notice-info { background: var(--color-info-soft); border-color: var(--color-info-line); color: var(--color-info); }
+.notice-success { background: var(--color-income-soft); border-color: var(--color-income-line); color: var(--color-income); }
+
+/* 仪表面上的提示条：深底浅字 */
+.notice-on-bezel {
+  background: color-mix(in srgb, var(--color-amber) 14%, transparent);
+  border-color: color-mix(in srgb, var(--color-amber) 40%, transparent);
+  color: var(--color-amber);
+}
+.notice-on-bezel-redline {
+  background: color-mix(in srgb, var(--color-redline) 16%, transparent);
+  border-color: color-mix(in srgb, var(--color-redline) 45%, transparent);
+  color: var(--color-redline);
+}
+
+/* ═══════════════ 骨架 ═══════════════ */
+.skeleton {
+  background: var(--color-paper-sunk);
+  border-radius: var(--radius-xs);
+  animation: pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* 仪表面上的骨架：亮一档，才看得出是加载中 */
+.skeleton-on-bezel {
+  background: color-mix(in srgb, var(--color-readout) 10%, transparent);
+}
+
+/* ═══════════════ 焦点可见性 ═══════════════ */
+:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+.bezel :focus-visible {
+  outline-color: var(--color-readout);
+}
+
+/* ═══════════════ 动效 ═══════════════ */
+.fade-enter-active, .fade-leave-active { transition: opacity 0.16s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* 路由切换：并发模式，无 mode="out-in"（见 App.vue 注释） */
+.rise-enter-active { transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.rise-leave-active { transition: opacity 0.16s ease; position: absolute; width: 100%; top: 0; left: 0; pointer-events: none; }
+.rise-enter-from { opacity: 0; transform: translateY(8px); }
+.rise-leave-to { opacity: 0; }
+
+.sheet-enter-active, .sheet-leave-active { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.sheet-enter-from, .sheet-leave-to { transform: translateY(100%); opacity: 0.6; }
+
+/* 指针落下：只在读数首次到位时动一次，不是每次 hover 都动 */
+@keyframes needle-settle {
+  from { transform: translateX(-1px) scaleY(0.4); opacity: 0.2; }
+  to { transform: translateX(-1px) scaleY(1); opacity: 1; }
+}
+.gauge-needle-settle { animation: needle-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ═══════════════ 滚动条 ═══════════════ */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-rule-strong) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-rule-strong); border-radius: 3px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ═══════════════ 账目行内元素 ═══════════════ */
+.tx-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+.tx-icon-lg { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
+
+.rule-y {
+  width: 1px;
+  align-self: stretch;
+  background: var(--color-rule);
+}
+
+.kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4375rem 0;
+  border-top: 1px solid var(--color-rule-faint);
+  font-size: 0.8125rem;
+}
+.kv:first-child { border-top: 0; }
+.kv-k { color: var(--color-ink-3); flex-shrink: 0; }
+.kv-v { color: var(--color-ink-1); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+.link {
+  color: var(--color-ink-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--color-rule-strong);
+  transition: text-decoration-color 0.13s;
+}
+.link:hover { text-decoration-color: var(--color-ink-1); }
+.link-quiet { color: var(--color-ink-3); }
+.link-quiet:hover { color: var(--color-ink-1); }
+
+.chev-link { color: var(--color-ink-4); flex-shrink: 0; }
+.chev-link:hover { color: var(--color-ink-2); }
+
+.act {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-3);
+  padding: 0.25rem 0.375rem;
+  margin: -0.25rem -0.375rem;
+  border-radius: var(--radius-xs);
+  transition: color 0.13s, background-color 0.13s;
+}
+.act:hover { color: var(--color-ink-1); background: var(--color-paper-hover); }
+.act-danger { color: var(--color-expense); }
+.act-danger:hover { color: var(--color-expense); background: var(--color-expense-soft); }
+
+.switch {
+  position: relative;
+  width: 2.5rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-rule-strong);
+  transition: background-color 0.18s ease;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: var(--color-action-fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.switch-on { background: var(--color-action); }
+.switch-on::after { transform: translateX(1.125rem); }
+
+.stack > * + * { margin-top: var(--stack-gap, 1.25rem); }
+
+.scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+.ledger-block {
+  position: relative;
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.ledger-block > .lb-inner { position: relative; z-index: 1; padding: 1.125rem 1.25rem; }
+
+/* 小票式汇总块：压边 + 等宽行，替代原来的「双线收据」 */
+.receipt {
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-top: 1px solid var(--color-rule-strong);
+  border-bottom: 1px solid var(--color-rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 2px 0 -1px var(--color-rule);
+}
+
+.steps { display: flex; gap: 3px; }
+.steps > span {
+  flex: 1;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--color-rule);
+  transition: background-color 0.3s ease;
+}
+.steps > span.done { background: var(--color-action); }
+.steps > span.current { background: var(--color-ink-3); }
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+/* ═══════════════ 安全区 ═══════════════ */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ═══════════════ 触屏适配 ═══════════════
+   只在粗指针（手指）设备上生效，桌面的密排布局不动。
+   · 输入框 16px：iOS Safari 对 <16px 的输入框会在聚焦时自动放大整页。
+   · 小控件最小 44px：直接扩大盒子，不用会与相邻按钮重叠的透明伪元素。
+   · 全局关闭了系统点按高亮，因此在这里补明确的按压反馈。 */
+@media (pointer: coarse) {
+  .field { min-height: 2.75rem; font-size: 1rem; }
+  .btn, .chip, .segmented-item, .sheet-row-click, .tab, .modal-close { min-height: 2.75rem; }
+  .btn-icon, .modal-close { min-width: 2.75rem; }
+  .act { min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
+  .modal-close { width: 2.75rem; height: 2.75rem; }
+
+  .btn-outline:active:not(:disabled),
+  .btn-danger:active:not(:disabled),
+  .btn-quiet:active:not(:disabled),
+  .act:active,
+  .sheet-row-click:active { background: var(--color-action-soft); }
+  .chip:active { background: var(--color-action-soft); }
+  .chip-active:active { background: var(--color-action-hover); }
+  .segmented-item:active { color: var(--color-ink-1); }
+}

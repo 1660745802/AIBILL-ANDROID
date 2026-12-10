@@ -1,0 +1,996 @@
+{
+  "nls": {
+    "payment_signal_regex": "[¥￥$]|RMB|CNY|人民币|元|支付|已付|付款|实付|付出|刷卡|收款|收入|到账|入账|转入|转出|转账|汇款|消费|交易|扣款|扣费|代扣|缴费|充值|提现|退款|退货|红包|余额|账单|还款|欠款|尾号|卡号|信用卡|储蓄卡|银行卡|收益|利息|分期|贷款|工资|薪资|报销",
+    "wechat": {
+      "package_name": "com.tencent.mm",
+      "direct_pass_titles": [
+        "微信支付",
+        "微信支付凭证"
+      ],
+      "direct_pass_title_contains": [
+        "零钱"
+      ],
+      "message_prefixes": [
+        "[转账]",
+        "[微信红包]"
+      ],
+      "amount_symbols": [
+        "¥",
+        "￥"
+      ]
+    },
+    "alipay": {
+      "package_name": "com.eg.android.AlipayGphone",
+      "allowed_title_keywords": [
+        "交易提醒",
+        "支付",
+        "账单",
+        "花呗",
+        "余额",
+        "到账",
+        "收款",
+        "退款"
+      ]
+    },
+    "bank_package_patterns": [
+      "bank",
+      "cmb",
+      "icbc",
+      "ccb",
+      "boc",
+      "abchina",
+      "psbc",
+      "cib",
+      "spdb"
+    ],
+    "sms_packages": [
+      "com.android.mms",
+      "com.google.android.apps.messaging",
+      "com.samsung.android.messaging",
+      "com.miui.mms",
+      "com.huawei.message",
+      "com.oppo.mms",
+      "com.vivo.mms"
+    ],
+    "per_package": [
+      {
+        "package": "com.tencent.mm",
+        "pass_title_exact": [
+          "微信支付",
+          "微信支付凭证"
+        ],
+        "pass_title_contains": [
+          "零钱"
+        ],
+        "pass_msg_prefix": [
+          "[转账]",
+          "[微信红包]"
+        ],
+        "require_amount_symbol": true,
+        "exclude_content_contains": [
+          "秒杀",
+          "礼包",
+          "可领",
+          "待领取",
+          "至高",
+          "首绑",
+          "领取",
+          "抽奖",
+          "优惠券",
+          "满减",
+          "限时",
+          "福利",
+          "特惠",
+          "立减",
+          "补贴",
+          "返现",
+          "失效",
+          "卡包",
+          "即将过期",
+          "快过期",
+          "再不用",
+          "来不及",
+          "金额高至",
+          "点击签收",
+          "签收开奖",
+          "众测",
+          "会员立省",
+          "百分百中奖",
+          "条新消息"
+        ]
+      },
+      {
+        "package": "com.eg.android.AlipayGphone",
+        "pass_title_contains": [
+          "交易提醒",
+          "支付",
+          "账单",
+          "花呗",
+          "余额",
+          "到账",
+          "收款",
+          "退款"
+        ],
+        "exclude_title_contains": [
+          "卡包",
+          "会员",
+          "蚂蚁",
+          "积分",
+          "领奖",
+          "活动",
+          "卡券"
+        ],
+        "exclude_content_contains": [
+          "秒杀",
+          "礼包",
+          "可领",
+          "待领取",
+          "至高",
+          "首绑",
+          "领取",
+          "抽奖",
+          "优惠券",
+          "满减",
+          "限时",
+          "福利",
+          "特惠",
+          "立减",
+          "补贴",
+          "返现",
+          "失效",
+          "即将过期",
+          "快过期",
+          "再不用",
+          "来不及",
+          "金额高至",
+          "点击签收",
+          "签收开奖",
+          "众测",
+          "会员立省",
+          "百分百中奖"
+        ]
+      },
+      {
+        "package": "com.greenpoint.android.mc10086.activity",
+        "exclude_title_contains": [
+          "卡券",
+          "福利",
+          "活动",
+          "惊喜"
+        ],
+        "exclude_content_contains": [
+          "卡券",
+          "秋日福利",
+          "惊喜上线"
+        ],
+        "pass_title_contains": [
+          "中国移动",
+          "移动",
+          "10086",
+          "话费",
+          "账单",
+          "充值",
+          "支付",
+          "消费",
+          "流量"
+        ]
+      },
+      {
+        "package": "com.phoenix.read",
+        "exclude_title_contains": [
+          "到账提醒",
+          "金币红包",
+          "福利"
+        ],
+        "pass_title_contains": [
+          "微信读书",
+          "阅读",
+          "支付",
+          "充值",
+          "购买",
+          "书币",
+          "订单"
+        ]
+      },
+      {
+        "package": "com.sdu.didi.psnger",
+        "exclude_title_contains": [
+          "滴滴数科"
+        ],
+        "pass_title_contains": [
+          "滴滴出行",
+          "滴滴",
+          "行程",
+          "支付",
+          "账单",
+          "发票",
+          "快车",
+          "专车",
+          "订单"
+        ]
+      }
+    ],
+    "default_rule": {
+      "exclude_content_contains": [
+        "秒杀",
+        "礼包",
+        "可领",
+        "待领取",
+        "至高",
+        "首绑",
+        "领取",
+        "抽奖",
+        "优惠券",
+        "满减",
+        "红包雨",
+        "限时",
+        "福利",
+        "特惠",
+        "立减",
+        "补贴",
+        "返现",
+        "失效",
+        "卡包",
+        "即将过期",
+        "快过期",
+        "再不用",
+        "来不及",
+        "待使用",
+        "中奖",
+        "恭喜",
+        "点击链接",
+        "免费领",
+        "提额",
+        "办理",
+        "开通",
+        "邀请",
+        "返利",
+        "起售",
+        "直降",
+        "立省",
+        "0元领",
+        "放量",
+        "会员日",
+        "新人价",
+        "预售",
+        "到手价",
+        "元购",
+        "仅限",
+        "限购",
+        "抢购",
+        "包邮",
+        "满赠",
+        "折扣",
+        "折后",
+        "特价",
+        "新客价",
+        "免单",
+        "芭芭农场",
+        "一分钱领",
+        "红包已就位",
+        "红包正在向你招手",
+        "话费红包",
+        "名额有限",
+        "燃油费",
+        "膨胀券",
+        "金额高至",
+        "点击签收",
+        "签收开奖",
+        "众测",
+        "赢好礼",
+        "预约且购",
+        "会员立省",
+        "百分百中奖",
+        "观演季",
+        "进行评价",
+        "条新消息"
+      ]
+    }
+  },
+  "a11y": {
+    "embedded_payment_apps": [
+      "me.ele",
+      "com.sankuai.meituan",
+      "com.dianping.v1",
+      "com.taobao.taobao",
+      "com.tmall.wireless",
+      "com.xunmeng.pinduoduo",
+      "cn.damai",
+      "com.taobao.idlefish",
+      "com.autonavi.minimap"
+    ],
+    "success_keywords": [
+      "支付成功",
+      "付款成功",
+      "交易成功",
+      "支付完成"
+    ],
+    "embedded_success_keywords": [
+      "订单支付成功",
+      "等待商家接单",
+      "订单已提交"
+    ],
+    "common_exclude_keywords": [
+      "购物车",
+      "加入购物车",
+      "立即购买",
+      "去支付",
+      "确认订单",
+      "极速付款",
+      "立即付款",
+      "确认付款",
+      "更改付款方式",
+      "查看物流",
+      "再次购买",
+      "评价",
+      "申请售后",
+      "退款成功",
+      "已收货",
+      "已签收",
+      "待发货",
+      "已发货",
+      "待收货",
+      "提交订单",
+      "确认收货",
+      "删除订单",
+      "追加评价",
+      "申请退款",
+      "交易已取消"
+    ],
+    "wechat_alipay_exclude_keywords": [
+      "朋友圈",
+      "通讯录",
+      "发现",
+      "搜索小程序",
+      "扫一扫",
+      "看一看",
+      "视频号",
+      "直播",
+      "购物",
+      "游戏",
+      "消息",
+      "收藏",
+      "相册",
+      "表情",
+      "设置"
+    ],
+    "amount_regex": "[¥￥][ \\t\\n\\x0B\\f\\r\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]*(\\d+\\.?\\d{0,2})|(\\d+\\.?\\d{0,2})元",
+    "cooldown_minutes": 5,
+    "list_page_keywords": [
+      "账单",
+      "交易记录",
+      "明细",
+      "全部交易",
+      "收支记录",
+      "历史",
+      "月账单"
+    ],
+    "list_page_min_amounts": 3,
+    "profiles_schema": 1,
+    "merchant_labels": [
+      "收款方",
+      "商户",
+      "商家",
+      "付款给",
+      "店铺",
+      "商家名",
+      "卖家",
+      "店名",
+      "商品"
+    ]
+  },
+  "sms": {
+    "spam_keywords": [
+      "订购",
+      "退订",
+      "办理",
+      "开通",
+      "激活",
+      "提额",
+      "申请",
+      "审批",
+      "邀请",
+      "回复R",
+      "回复TD",
+      "免费领",
+      "中奖",
+      "恭喜",
+      "点击链接",
+      "可领",
+      "待领取",
+      "至高",
+      "礼包",
+      "首绑",
+      "权益",
+      "领取",
+      "抽奖",
+      "秒杀",
+      "优惠券",
+      "满减",
+      "红包雨",
+      "限时",
+      "福利",
+      "特惠",
+      "立减",
+      "补贴",
+      "返现",
+      "失效",
+      "卡包",
+      "即将过期",
+      "快过期",
+      "今晚失效",
+      "待使用",
+      "医保提醒"
+    ]
+  },
+  "source_mapping": {
+    "com.tencent.mm": "微信支付",
+    "com.eg.android.AlipayGphone": "支付宝",
+    "com.icbc": "工商银行",
+    "com.chinamworld.bocmbci": "中国银行",
+    "com.ccb.start": "建设银行",
+    "com.CMB.PB": "招商银行",
+    "com.xunmeng.pinduoduo": "拼多多",
+    "com.taobao.taobao": "淘宝",
+    "com.sankuai.meituan": "美团",
+    "me.ele": "饿了么",
+    "com.jd.app.reader": "京东"
+  },
+  "processor": {
+    "scoring_window_seconds": 10,
+    "dedup_window_seconds": 60,
+    "marketing_suffix_cutoffs": [
+      "点击领取",
+      "点击查看",
+      "点击开启",
+      "戳我领",
+      "立即领取",
+      "去领",
+      "快来领",
+      "可领取",
+      "赶紧领"
+    ],
+    "marketing_comma_keywords": [
+      "红包",
+      "领",
+      "优惠",
+      "积分",
+      "返现",
+      "奖励"
+    ],
+    "max_amount_cents": 10000000,
+    "min_amount_cents": 1
+  },
+  "prefilter_policy": {
+    "client_only.SUMMARY_REPORT": "forward",
+    "client_only.PROMO_SENTENCE": "forward",
+    "client_only.MARKETING": "forward",
+    "client_only.NOT_FINANCIAL": "forward",
+    "client_only.LIST_PAGE": "forward",
+    "client_only.capture_dropped_a11y_not_whitelisted": "sample",
+    "client_only.capture_dropped_a11y_not_payment_activity": "sample",
+    "client_only.capture_dropped_a11y_no_success_keyword": "sample",
+    "client_only.capture_dropped_a11y_excluded": "sample",
+    "client_only.capture_dropped_a11y_bad_amount": "sample",
+    "client_only.capture_dropped_a11y_history_date": "sample"
+  },
+  "testcases": [
+    {
+      "id": "sms-bank-consume-debit",
+      "note": "银行动账：金额 + 支动词 → tier1",
+      "channel": "sms",
+      "text": "动账提醒 您尾号2256的储蓄账户8月1日9时58分支出人民币4.20元。",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "bank",
+        "debit"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "sms-bank-consume-thousands",
+      "channel": "sms",
+      "text": "工商银行 尾号9766卡10月5日18:28手机银行支出(跨行汇款)1,000元，余额24,210.99元。",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "bank",
+        "thousands"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-wechat-paid",
+      "channel": "nls",
+      "text": "微信支付 已支付¥32.50",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "wechat"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "sms-bank-income-salary",
+      "channel": "sms",
+      "text": "招商银行 【招商银行】您账户2415于10月08日14:01入账工资，人民币14322.83。",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "bank",
+        "income"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "verb-adjacent-number",
+      "note": "动词紧邻数字不得被降级（右边界回归）",
+      "channel": "sms",
+      "text": "招行信用卡消费32.50人民币",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "bank",
+        "boundary"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "manual-kfc-bare-amount",
+      "channel": "manual",
+      "text": "肯德基45",
+      "expect_tier": 2,
+      "expect_client": "pass",
+      "tags": [
+        "manual",
+        "bare_amount"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "manual-rent-bare-amount",
+      "channel": "manual",
+      "text": "房租5000",
+      "expect_tier": 2,
+      "expect_client": "pass",
+      "tags": [
+        "manual",
+        "bare_amount"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "manual-reimburse-verb-only",
+      "channel": "manual",
+      "text": "报销",
+      "expect_tier": 3,
+      "expect_client": "pass",
+      "tags": [
+        "manual",
+        "verb_only"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "manual-refund-verb-only",
+      "channel": "manual",
+      "text": "退货到账",
+      "expect_tier": 3,
+      "expect_client": "pass",
+      "tags": [
+        "manual",
+        "verb_only"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-coupon-facevalue",
+      "note": "券面额不是到账金额（线上 60% 红包误编 income 的回归）",
+      "channel": "nls",
+      "text": "支付宝卡包 你有淘宝闪购10元红包今晚失效",
+      "expect_tier": 0,
+      "tags": [
+        "coupon",
+        "regression"
+      ],
+      "expect_reason": "coupon_facevalue",
+      "expect_txn": false
+    },
+    {
+      "id": "nls-reward-ad",
+      "channel": "nls",
+      "text": "在线寻找手游玩家 参加访谈任务，获得 200 元京东卡！",
+      "expect_tier": 0,
+      "tags": [
+        "ad",
+        "regression"
+      ],
+      "expect_reason": "reward_ad",
+      "expect_txn": false
+    },
+    {
+      "id": "nls-self-report",
+      "channel": "nls",
+      "text": "【记账日报】昨天共有2笔支出 昨日支出220.00元，共2笔",
+      "expect_tier": 0,
+      "tags": [
+        "self_report"
+      ],
+      "expect_reason": "self_report",
+      "expect_txn": false
+    },
+    {
+      "id": "nls-zero-yuan-marketing",
+      "channel": "nls",
+      "text": "😍1号会员日来啦 🛒12包抽纸0元领千份放量！ 🔥实付159元",
+      "expect_tier": 0,
+      "tags": [
+        "marketing"
+      ],
+      "expect_reason": "zero_yuan",
+      "expect_txn": false
+    },
+    {
+      "id": "nls-social-redpacket",
+      "channel": "nls",
+      "text": "209[嗨] [QQ红包]太越林全员老公型: [红包]国庆快乐",
+      "expect_tier": 0,
+      "tags": [
+        "redpacket"
+      ],
+      "expect_reason": "social_redpacket",
+      "expect_txn": false
+    },
+    {
+      "id": "long-no-signal",
+      "channel": "nls",
+      "text": "亲爱的用户您好，感谢您一直以来对我们的支持与厚爱，为了回馈广大用户，我们特别推出了一系列精彩活动，详情请见活动页面，祝您生活愉快，万事如意",
+      "expect_tier": 4,
+      "tags": [
+        "no_signal"
+      ],
+      "expect_reason": "no_signal",
+      "expect_txn": false
+    },
+    {
+      "id": "a11y-wechat-paid",
+      "note": "无障碍：微信支付成功（金额+动词）→ 真交易",
+      "channel": "a11y",
+      "text": "微信支付 支付成功 ¥32.00",
+      "expect_tier": 1,
+      "expect_txn": true,
+      "expect_client": "pass",
+      "tags": [
+        "embedded",
+        "wechat"
+      ]
+    },
+    {
+      "id": "a11y-embedded-order-paid",
+      "note": "无障碍：嵌入式订单支付成功（外卖/电商形态）",
+      "channel": "a11y",
+      "text": "订单支付成功 等待商家接单 实付 ¥128.00",
+      "expect_tier": 1,
+      "expect_txn": true,
+      "expect_client": "pass",
+      "tags": [
+        "embedded",
+        "ordering"
+      ]
+    },
+    {
+      "id": "a11y-transfer-detail",
+      "note": "无障碍：转账详情（真交易）",
+      "channel": "a11y",
+      "text": "微信支付 转账 ¥500.00 已到账",
+      "expect_tier": 1,
+      "expect_txn": true,
+      "expect_client": "pass",
+      "tags": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "a11y-pending-payment-page",
+      "note": "无障碍：待付款页（未成交，非交易；客户端 a11y 排除表应拦）",
+      "channel": "a11y",
+      "text": "美团外卖 待付款 ¥45.00 立即支付",
+      "expect_tier": 1,
+      "expect_txn": false,
+      "tags": [
+        "a11y_exclude",
+        "not_settled"
+      ]
+    },
+    {
+      "id": "a11y-cart-buttons",
+      "note": "无障碍：购物车按钮串（非交易）→ 服务端已判 tier0(order_state)；客户端 a11y 排除表也应拦",
+      "channel": "a11y",
+      "text": "加入购物车 立即购买 去支付",
+      "expect_tier": 0,
+      "expect_txn": false,
+      "tags": [
+        "a11y_exclude"
+      ],
+      "expect_reason": "order_state"
+    },
+    {
+      "id": "a11y-wallet-balance-page",
+      "note": "无障碍：零钱/余额页 → 服务端因「充值/提现」进动词表而判 tier1（**会对余额页多调一次模型**，已知问题，非交易）",
+      "channel": "a11y",
+      "text": "零钱 余额 ¥1,234.56 充值 提现",
+      "expect_tier": 1,
+      "expect_txn": false,
+      "tags": [
+        "a11y_exclude",
+        "balance_only"
+      ]
+    },
+    {
+      "id": "nls-clash-traffic",
+      "note": "Clash 网速读数：光杆数字但不是金额（旧规则靠 bare_amount 漏进来，24h 319 条全空结果）→ tier0",
+      "channel": "nls",
+      "text": "konghonglee 916B/s↑ 430B/s↓",
+      "expect_tier": 0,
+      "expect_reason": "traffic_meter",
+      "tags": [
+        "clash",
+        "traffic",
+        "noise"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-download-progress",
+      "note": "下载进度通知：24~30 字 + 光杆百分比，同样漏过 bare_amount → tier0",
+      "channel": "nls",
+      "text": "正在下载拼多多 迅雷正在加速 100%",
+      "expect_tier": 0,
+      "expect_reason": "traffic_meter",
+      "tags": [
+        "download",
+        "noise"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-order-state-delivery",
+      "note": "订单状态推进：一笔外卖产生 7 条 AI 调用全部空结果 → tier0",
+      "channel": "nls",
+      "text": "预计12:33送达 骑士正在配送",
+      "expect_tier": 0,
+      "expect_reason": "order_state",
+      "tags": [
+        "order",
+        "delivery",
+        "noise"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-order-state-auto-cancel",
+      "note": "订单自动取消 + 等待支付：12 被 bare_amount 捞成 tier2 → tier0",
+      "channel": "nls",
+      "text": "订单将在12:15自动取消 等待支付",
+      "expect_tier": 0,
+      "expect_reason": "order_state",
+      "tags": [
+        "order",
+        "noise"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-taobao-redpacket-ad",
+      "note": "淘宝红包/签收开奖广告",
+      "channel": "nls",
+      "text": "红包金额高至18.88元 红包点击签收开奖>> 淘宝",
+      "expect_tier": 2,
+      "tags": [
+        "marketing",
+        "taobao"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-10086-coupon-ad",
+      "note": "中国移动卡券到账广告",
+      "channel": "nls",
+      "text": "卡券到账提醒 尊敬的138****0000客户，您来自“秋日福利 惊喜上线”的一张“话费券”已到账",
+      "expect_tier": 3,
+      "tags": [
+        "marketing",
+        "10086"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-damai-show-ad",
+      "note": "大麦演出促销",
+      "channel": "nls",
+      "text": "大麦 观演季 北京国际戏剧展演季剧目至高立减299元，热门话剧正在热卖",
+      "expect_tier": 2,
+      "tags": [
+        "marketing",
+        "damai"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-xiaomi-trial-ad",
+      "note": "小米商城众测广告",
+      "channel": "nls",
+      "text": "小米商城 众测上线 1元众测 点击报名赢好礼",
+      "expect_tier": 2,
+      "tags": [
+        "marketing",
+        "xiaomi"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-weread-member-ad",
+      "note": "微信读书会员促销",
+      "channel": "nls",
+      "text": "微信读书 周一开通会员立省30元，参与活动百分百中奖",
+      "expect_tier": 2,
+      "tags": [
+        "marketing",
+        "weread"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-phoenix-coin-ad",
+      "note": "金币红包营销",
+      "channel": "nls",
+      "text": "到账提醒 您的账户新入账1000金币红包，当天24点前有效",
+      "expect_tier": 2,
+      "tags": [
+        "marketing",
+        "phoenix"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-qq-group-chat",
+      "note": "QQ 群聊消息",
+      "channel": "nls",
+      "text": "育才学校班主任工作群(3条新消息) 请大家查看",
+      "expect_tier": 4,
+      "tags": [
+        "social",
+        "qq"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-wechat-group-chat",
+      "note": "微信群聊消息",
+      "channel": "nls",
+      "text": "富人区 3条新消息 董晓东: 你这加起来亏了300块",
+      "expect_tier": 2,
+      "tags": [
+        "social",
+        "wechat"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-vanke-bill-evaluated",
+      "note": "泊寓账单评价通知",
+      "channel": "nls",
+      "text": "泊寓 您的账单已支付，请点击对本账单进行评价",
+      "expect_tier": 3,
+      "tags": [
+        "note",
+        "vanke"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "sms-medical-insurance-ad",
+      "note": "社区医保缴费宣传短信",
+      "channel": "sms",
+      "text": "【五里店街道医保提醒】城乡居民医保集中缴费已启动",
+      "expect_tier": 3,
+      "tags": [
+        "marketing",
+        "sms"
+      ],
+      "expect_txn": false
+    },
+    {
+      "id": "nls-taobao-real-payment",
+      "note": "淘宝订单支付",
+      "channel": "nls",
+      "text": "淘宝 订单支付成功 ¥99.00",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "taobao",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-10086-real-bill",
+      "note": "中国移动话费账单",
+      "channel": "nls",
+      "text": "中国移动 话费账单提醒 本期消费总额82.00元",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "10086",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-damai-real-payment",
+      "note": "大麦票务支付",
+      "channel": "nls",
+      "text": "大麦 演出票支付成功 ¥280.00",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "damai",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-xiaomi-real-payment",
+      "note": "小米商城订单支付",
+      "channel": "nls",
+      "text": "小米商城 订单支付成功 ¥199.00",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "xiaomi",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-qq-real-payment",
+      "note": "QQ钱包支付",
+      "channel": "nls",
+      "text": "QQ钱包 支付成功 ¥10.00",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "qq",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-wechat-real-payment",
+      "note": "微信支付",
+      "channel": "nls",
+      "text": "微信支付 已支付¥32.50",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "wechat",
+        "payment"
+      ],
+      "expect_txn": true
+    },
+    {
+      "id": "nls-alipay-real-spend",
+      "note": "支付宝支出提醒",
+      "channel": "nls",
+      "text": "交易提醒 你有一笔20.00元的支出，点击领取9个支付宝积分",
+      "expect_tier": 1,
+      "expect_client": "pass",
+      "tags": [
+        "alipay",
+        "payment"
+      ],
+      "expect_txn": true
+    }
+  ]
+}

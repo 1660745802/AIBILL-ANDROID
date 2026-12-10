@@ -1,0 +1,18 @@
+{
+  "name": "财务工作台",
+  "short_name": "记账",
+  "description": "一句话记账的个人财务工作台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#171b1f",
+  "theme_color": "#171b1f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

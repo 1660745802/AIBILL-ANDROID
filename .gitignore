@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+data/
+*.db
+.DS_Store
+Thumbs.db
+update.sh
+
+# IDE / misc (monorepo root)
+/.idea/
+/.vscode/
+*.tsbuildinfo
