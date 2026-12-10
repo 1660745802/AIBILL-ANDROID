@@ -142,14 +142,17 @@ fun TransactionsPagingList(
                     onClick = { transaction.id?.let { onItemClick(it) } },
                     onLongClick = { onLongPress(transaction) },
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(
-                        start = Tokens.List.dividerIndent,
-                        end = Tokens.Spacing.screenHorizontal,
-                    ),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                    thickness = Tokens.Border.hairline,
-                )
+                // 组内最后一行不画分隔线：避免日期头前悬着一条无归属的细线。
+                if (offset < group.items.size - 1) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            start = Tokens.List.dividerIndent,
+                            end = Tokens.Spacing.screenHorizontal,
+                        ),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        thickness = Tokens.Border.hairline,
+                    )
+                }
             }
         }
 

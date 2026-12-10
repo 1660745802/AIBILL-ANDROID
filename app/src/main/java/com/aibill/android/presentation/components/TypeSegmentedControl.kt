@@ -2,20 +2,25 @@ package com.aibill.android.presentation.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +59,7 @@ fun TypeSegmentedControl(
     options: List<Pair<String, String>> = defaultTypeOptions,
     horizontalPadding: androidx.compose.ui.unit.Dp = Tokens.Spacing.screenHorizontal,
 ) {
+    if (options.isEmpty()) return
     val semantics = MaterialTheme.semantic
     val accent = when (selected) {
         "income" -> semantics.income
@@ -62,8 +68,20 @@ fun TypeSegmentedControl(
     }
     // 成对前景色：深色主题下 accent 是亮色，硬编码白字会看不见
     val onAccent = MaterialTheme.onAccentFor(selected)
+    val animatedAccent by animateColorAsState(
+        targetValue = accent,
+        animationSpec = tween(Tokens.Motion.DURATION_FAST),
+        label = "typeSegmentAccent",
+    )
+    val selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    // 指示块位置平滑滑动（位置编码），而非各段独立淡入淡出
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = tween(Tokens.Motion.DURATION_MEDIUM),
+        label = "typeSegmentSlide",
+    )
 
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding, vertical = Tokens.Spacing.xs)
@@ -71,42 +89,48 @@ fun TypeSegmentedControl(
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(Tokens.Spacing.xxs),
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs),
     ) {
-        options.forEach { (value, label) ->
-            val isSelected = value == selected
-            val indicator by animateColorAsState(
-                targetValue = if (isSelected) accent else Color.Transparent,
-                animationSpec = tween(Tokens.Motion.DURATION_FAST),
-                label = "typeSegmentBg",
-            )
-            val fg by animateColorAsState(
-                targetValue = if (isSelected) onAccent
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(Tokens.Motion.DURATION_FAST),
-                label = "typeSegmentFg",
-            )
-            val interaction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .clip(CircleShape)
-                    .background(indicator)
-                    .clickable(
-                        interactionSource = interaction,
-                        indication = null,
-                    ) { onSelected(value) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = fg,
-                    maxLines = 1,
-                    softWrap = false,
+        val segmentWidth = maxWidth / options.size
+        // 滑动指示块：宽度 = 单段宽，offset 随选中位置动画
+        Box(
+            modifier = Modifier
+                .offset(x = segmentWidth * animatedIndex)
+                .width(segmentWidth)
+                .fillMaxHeight()
+                .padding(horizontal = Tokens.Spacing.xxs)
+                .clip(CircleShape)
+                .background(animatedAccent),
+        )
+        Row(modifier = Modifier.fillMaxSize()) {
+            options.forEach { (value, label) ->
+                val isSelected = value == selected
+                val fg by animateColorAsState(
+                    targetValue = if (isSelected) onAccent
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(Tokens.Motion.DURATION_FAST),
+                    label = "typeSegmentFg",
                 )
+                val interaction = remember { MutableInteractionSource() }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                        ) { onSelected(value) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = fg,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
     }

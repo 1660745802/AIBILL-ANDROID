@@ -13,12 +13,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -31,28 +28,20 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.aibill.android.presentation.theme.Tokens
 
 /**
- * 统一标签编辑器。**替代 Home/TransactionEditDialog/ManualRecordScreen 三份旧实现**。
+ * 统一标签编辑器。全 App 唯一实现：ManualRecord / Detail / TransactionEditDialog 都复用它。
+ *
+ * 视觉走共享 [AppChip]（32dp、Tokens.Radius.sm、主色选中态），不再用裸 M3 InputChip/SuggestionChip，
+ * 与筛选/分类 chip 同一套语言。
  *
  * 行为：
- * - 已选标签（InputChip，点击移除）
- * - 输入框（回车/逗号/Done 提交）
- * - 建议列表（SuggestionChip，点击添加）
+ * - 已选标签（AppChip 选中态 + 前置 ×，点击移除）
+ * - 输入框（回车/Done 提交）
+ * - 建议列表（AppChip 未选中态，点击添加）
  *
- * 用法（受控）：
- * ```
- * var tags by remember { mutableStateOf(listOf<String>()) }
- * TagEditor(
- *     tags = tags,
- *     availableTags = listOf("早餐", "午餐", "晚餐"),
- *     onTagsChanged = { tags = it },
- * )
- * ```
- *
- * @param label "标签" / "Tags" / 自定义
+ * @param label 区块标题；传 "" 可隐藏（调用方已自带标题时用）。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -87,12 +76,14 @@ fun TagEditor(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(Tokens.Spacing.xs))
+        if (label.isNotBlank()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(Tokens.Spacing.xs))
+        }
 
         // 已选标签 + 输入框
         FlowRow(
@@ -101,18 +92,17 @@ fun TagEditor(
             verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
         ) {
             tags.forEach { tag ->
-                InputChip(
-                    selected = false,
+                AppChip(
+                    text = tag,
+                    selected = true,
                     onClick = { onTagsChanged(tags - tag) },
-                    label = { Text(tag) },
-                    trailingIcon = {
+                    leadingIcon = {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "移除",
                             modifier = Modifier.size(Tokens.IconSize.xs),
                         )
                     },
-                    modifier = Modifier.heightIn(min = 28.dp),
                 )
             }
             OutlinedTextField(
@@ -143,26 +133,18 @@ fun TagEditor(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs / 2),
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
             ) {
                 suggestions.forEach { suggestion ->
-                    SuggestionChip(
+                    AppChip(
+                        text = suggestion,
+                        selected = false,
                         onClick = {
                             if (suggestion !in tags) {
                                 onTagsChanged(tags + suggestion)
                             }
                             input = ""
                         },
-                        label = { Text(suggestion, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.height(28.dp),
-                        border = SuggestionChipDefaults.suggestionChipBorder(
-                            enabled = true,
-                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                        ),
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                            labelColor = MaterialTheme.colorScheme.primary,
-                        ),
                     )
                 }
             }

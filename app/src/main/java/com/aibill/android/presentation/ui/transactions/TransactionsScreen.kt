@@ -230,6 +230,7 @@ fun TransactionsScreen(
         ModalBottomSheet(
             onDismissRequest = { actionTarget = null },
             sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             TransactionActionSheet(
                 transaction = target,

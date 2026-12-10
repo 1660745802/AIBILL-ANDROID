@@ -38,60 +38,49 @@ fun ServerConfigScreen(
         title = "连接你的记账服务器",
         subtitle = "填入你部署的 AIBILL 服务端地址，数据会保存在自己的服务器上",
     ) {
-        // 圆角卡片风格输入框
-        Card(
+        OutlinedTextField(
+            value = uiState.serverUrl,
+            onValueChange = viewModel::onUrlChanged,
+            label = { Text("服务器地址") },
+            placeholder = { Text("例如: http://192.168.1.100:3000") },
+            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(Tokens.Radius.lg),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = RoundedCornerShape(Tokens.Radius.sm),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                imeAction = ImeAction.Done
             ),
-        ) {
-            Column(modifier = Modifier.padding(Tokens.Spacing.lg)) {
-                OutlinedTextField(
-                    value = uiState.serverUrl,
-                    onValueChange = viewModel::onUrlChanged,
-                    label = { Text("服务器地址") },
-                    placeholder = { Text("例如: http://192.168.1.100:3000") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Tokens.Radius.sm),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { viewModel.onTestConnection() }
-                    ),
-                    isError = uiState.error != null,
-                    supportingText = {
-                        when {
-                            uiState.error != null -> Text(
-                                uiState.error!!,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                            uiState.isConnected -> Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement =
-                                    androidx.compose.foundation.layout.Arrangement.spacedBy(
-                                        Tokens.Spacing.xs,
-                                    ),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.semantic.success,
-                                    modifier = Modifier.size(Tokens.IconSize.xs),
-                                )
-                                Text(
-                                    "连接成功，可以继续",
-                                    color = MaterialTheme.semantic.success,
-                                )
-                            }
-                        }
+            keyboardActions = KeyboardActions(
+                onDone = { viewModel.onTestConnection() }
+            ),
+            isError = uiState.error != null,
+            supportingText = {
+                when {
+                    uiState.error != null -> Text(
+                        uiState.error!!,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    uiState.isConnected -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement =
+                            androidx.compose.foundation.layout.Arrangement.spacedBy(
+                                Tokens.Spacing.xs,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.semantic.success,
+                            modifier = Modifier.size(Tokens.IconSize.xs),
+                        )
+                        Text(
+                            "连接成功，可以继续",
+                            color = MaterialTheme.semantic.success,
+                        )
                     }
-                )
+                }
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(Tokens.Spacing.xl))
 

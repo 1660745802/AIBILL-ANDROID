@@ -34,10 +34,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aibill.android.domain.model.Account
 import com.aibill.android.presentation.components.AmountFormatter
+import com.aibill.android.presentation.components.AmountText
 import com.aibill.android.presentation.components.AppTopBar
+import com.aibill.android.presentation.components.ConfirmDialog
 import com.aibill.android.presentation.components.EmptyState
+import com.aibill.android.presentation.components.GroupedDivider
 import com.aibill.android.presentation.components.GroupedList
 import com.aibill.android.presentation.components.GroupedRow
+import com.aibill.android.presentation.components.LoadingState
 import com.aibill.android.presentation.components.TrailingIconButton
 import com.aibill.android.presentation.theme.AmountTypography
 import com.aibill.android.presentation.theme.AppTextButton
@@ -52,6 +56,7 @@ fun AccountManageScreen(
     viewModel: AccountManageViewModel = hiltViewModel()
 ) {
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
     var showAddDialog by remember { mutableStateOf(false) }
@@ -78,7 +83,9 @@ fun AccountManageScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         modifier = modifier,
     ) { padding ->
-        if (accounts.isEmpty()) {
+        if (isLoading) {
+            LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+        } else if (accounts.isEmpty()) {
             EmptyState(
                 title = "还没有账户",
                 subtitle = "添加现金、银行卡或支付宝账户，记账时就能选择资金来源",
@@ -99,12 +106,13 @@ fun AccountManageScreen(
             ) {
                 item(key = "group", contentType = "group") {
                     GroupedList {
-                        accounts.forEach { account ->
+                        accounts.forEachIndexed { index, account ->
                             AccountRow(
                                 account = account,
                                 onClick = { editAccount = account },
                                 onDelete = { deleteAccount = account },
                             )
+                            if (index < accounts.size - 1) GroupedDivider()
                         }
                     }
                 }
@@ -147,23 +155,16 @@ fun AccountManageScreen(
 
     // 删除账户确认弹窗（PR #45：文案与实际行为对齐 — 实际是硬删非软删）
     deleteAccount?.let { acct ->
-        AlertDialog(
-            onDismissRequest = { deleteAccount = null },
-            title = { Text("删除账户") },
-            text = { Text("确定删除「${acct.name}」吗？该操作会从服务端删除，且不可撤销。") },
-            confirmButton = {
-                AppTextButton(
-                    text = "删除",
-                    onClick = {
-                        viewModel.deleteAccount(acct.id)
-                        deleteAccount = null
-                    },
-                    isDestructive = true,
-                )
+        ConfirmDialog(
+            title = "删除账户",
+            message = "确定删除「${acct.name}」吗？该操作会从服务端删除，且不可撤销。",
+            confirmText = "删除",
+            isDestructive = true,
+            onConfirm = {
+                viewModel.deleteAccount(acct.id)
+                deleteAccount = null
             },
-            dismissButton = {
-                AppTextButton(text = "取消", onClick = { deleteAccount = null })
-            }
+            onDismiss = { deleteAccount = null },
         )
     }
 }
@@ -182,10 +183,10 @@ private fun AccountRow(
         showChevron = false,
         leadingEmoji = account.icon,
         trailing = {
-            Text(
-                text = formatBalance(account.currentBalance),
+            AmountText(
+                amount = account.currentBalance,
                 style = AmountTypography.Stat,
-                color = MaterialTheme.colorScheme.onSurface,
+                showSign = false,
             )
             Box {
                 TrailingIconButton(
@@ -312,5 +313,3 @@ private fun accountTypeLabel(type: String): String = when (type) {
     "wechat" -> "微信"
     else -> type
 }
-
-private fun formatBalance(cents: Int): String = AmountFormatter.toYuanDisplay(cents)

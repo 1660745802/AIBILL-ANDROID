@@ -118,7 +118,7 @@ fun AuthScaffold(
 fun BrandMark(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(72.dp)
+            .size(Tokens.Brand.markSize)
             .clip(RoundedCornerShape(Tokens.Radius.xl))
             .background(
                 Brush.linearGradient(
@@ -134,7 +134,7 @@ fun BrandMark(modifier: Modifier = Modifier) {
             imageVector = Icons.Default.CurrencyYen,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(38.dp),
+            modifier = Modifier.size(Tokens.Brand.iconSize),
         )
     }
 }

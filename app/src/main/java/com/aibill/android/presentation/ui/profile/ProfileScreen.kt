@@ -136,8 +136,8 @@ fun ProfileScreen(
                         title = "分类管理",
                         subtitle = "管理收支分类",
                         icon = Icons.Default.Category,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        iconBackground = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                         onClick = navigation.onCategoryManage,
                     )
                     GroupedDivider()
@@ -145,8 +145,8 @@ fun ProfileScreen(
                         title = "账户管理",
                         subtitle = "管理钱包和银行卡",
                         icon = Icons.Default.AccountBalanceWallet,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconTint = MaterialTheme.semantic.income,
+                        iconBackground = MaterialTheme.semantic.incomeContainer.copy(alpha = 0.5f),
                         onClick = navigation.onAccountManage,
                     )
                     GroupedDivider()
@@ -154,8 +154,8 @@ fun ProfileScreen(
                         title = "回收站",
                         subtitle = "已删除的记录",
                         icon = Icons.Default.DeleteOutline,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconTint = MaterialTheme.semantic.warning,
+                        iconBackground = MaterialTheme.semantic.warningContainer.copy(alpha = 0.5f),
                         onClick = navigation.onTrash,
                         trailing = {
                             if (trashCount > 0) {
@@ -176,8 +176,8 @@ fun ProfileScreen(
                         title = "通知中心",
                         subtitle = "查看待确认的自动记账",
                         icon = Icons.Default.NotificationsActive,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconTint = MaterialTheme.semantic.transfer,
+                        iconBackground = MaterialTheme.semantic.transferContainer.copy(alpha = 0.5f),
                         onClick = navigation.onNotificationCenter,
                     )
                     GroupedDivider()
@@ -185,8 +185,8 @@ fun ProfileScreen(
                         title = "权限与保活",
                         subtitle = "通知监听、自启动、电池优化",
                         icon = Icons.Default.Security,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        iconBackground = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                         onClick = navigation.onPermissionGuide,
                     )
                     GroupedDivider()
@@ -228,8 +228,8 @@ fun ProfileScreen(
  * 用户 Hero 卡。
  *
  * 设计要点：
- * - 放弃写死的品牌渐变，改用 [AppHeroCard] 的 `surfaceContainerHigh` 纯色调分层，
- *   明暗模式自动成立（渐变版深色模式会糊）。
+ * - 用 [AppHeroCard] 的 tonal 微染底 + 顶部 primary「仪表边」（见 docs/UI-DESIGN.md §4），
+ *   明暗模式自动成立，不用会在深色下发糊的满铺渐变。
  * - 头像用首字符圆形（避免 emoji 跨设备不一致）。
  * - 底部用共享 [StatCell] 展示唯一成就指标：累计记账笔数。
  * - 右上角不放状态胶囊：「同步 / 已同步」这类字眼在本工程不存在（没有待上传队列），
@@ -241,10 +241,7 @@ private fun UserHeroCard(
     username: String,
     totalTransactions: Int,
 ) {
-    AppHeroCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
+    AppHeroCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

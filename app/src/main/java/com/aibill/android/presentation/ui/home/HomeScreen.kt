@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,9 +55,11 @@ import com.aibill.android.domain.model.TransactionType
 import com.aibill.android.domain.notification.AutomationHealth
 import com.aibill.android.presentation.components.AmountFormatter
 import com.aibill.android.presentation.components.AmountHero
+import com.aibill.android.presentation.components.AppCard
 import com.aibill.android.presentation.components.AppHeroCard
 import com.aibill.android.presentation.components.AppTopBar
 import com.aibill.android.presentation.components.EmptyState
+import com.aibill.android.presentation.components.GroupedDivider
 import com.aibill.android.presentation.components.GroupedList
 import com.aibill.android.presentation.components.LoadingState
 import com.aibill.android.presentation.components.Pill
@@ -257,7 +260,8 @@ private fun HomeContent(
             item(key = "today_list", contentType = "list") {
                 // 整组一个容器：流水是一份连续的清单，不该每条一张卡
                 GroupedList(contentPadding = PaddingValues(vertical = Tokens.Spacing.xs)) {
-                    uiState.todayTransactions.forEach { transaction ->
+                    uiState.todayTransactions.forEachIndexed { index, transaction ->
+                        if (index > 0) GroupedDivider()
                         TransactionRow(
                             transaction = transaction,
                             onClick = { transaction.id?.let { onItemClick(it) } },
@@ -281,12 +285,9 @@ private fun AutomationHealthCard(health: AutomationHealth, onFix: () -> Unit) {
     val container = if (health.coreBroken) semantics.dangerContainer else semantics.warningContainer
     val fg = if (health.coreBroken) semantics.danger else semantics.warning
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Tokens.Radius.lg))
-            .background(container)
-            .padding(Tokens.Spacing.md),
+    AppCard(
+        containerColor = container,
+        contentPadding = PaddingValues(Tokens.Spacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -351,8 +352,7 @@ private fun MonthlySummaryCard(
 
     AppHeroCard(
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        accent = MaterialTheme.semantic.expense,
     ) {
         // ---- 上下文行 ----
         Row(
@@ -384,7 +384,7 @@ private fun MonthlySummaryCard(
         AmountHero(
             amount = monthlyExpense,
             type = TransactionType.EXPENSE,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.semantic.expense,
         )
         Spacer(Modifier.height(Tokens.Spacing.lg))
 
@@ -444,7 +444,7 @@ private fun MonthProgressBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp)
+                .height(Tokens.Chart.progressHeight)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         ) {
@@ -489,7 +489,7 @@ private fun TodayEmptyCard() {
             icon = Icons.Default.Notifications,
             title = "今天还没有记账",
             subtitle = "通知监听开着，支付完成后会自动记到这里",
-            modifier = Modifier.height(232.dp),
+            modifier = Modifier.heightIn(min = Tokens.Avatar.hero * 3),
         )
     }
 }

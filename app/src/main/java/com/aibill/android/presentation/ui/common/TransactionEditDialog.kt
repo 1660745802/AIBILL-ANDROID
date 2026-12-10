@@ -2,6 +2,7 @@ package com.aibill.android.presentation.ui.common
 
 import com.aibill.android.presentation.components.AppChip
 import com.aibill.android.presentation.components.AmountFormatter
+import com.aibill.android.presentation.components.TagEditor
 import com.aibill.android.presentation.components.TypeSegmentedControl
 import com.aibill.android.presentation.theme.AmountTypography
 import com.aibill.android.presentation.theme.AppTextButton
@@ -11,14 +12,10 @@ import com.aibill.android.presentation.theme.semantic
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.aibill.android.domain.model.Account
@@ -62,8 +59,6 @@ fun TransactionEditDialog(
     var selectedAccountId by remember { mutableStateOf(initial.accountId) }
     var selectedTargetAccountId by remember { mutableStateOf(initial.targetAccountId) }
     var tags by remember { mutableStateOf(initial.tags) }
-    var tagInput by remember { mutableStateOf("") }
-    var showTagSuggestions by remember { mutableStateOf(false) }
 
     val typeKey = if (type == "income") "income" else "expense"
     val amountAccent = when (type) {
@@ -72,11 +67,6 @@ fun TransactionEditDialog(
         else -> MaterialTheme.semantic.expense
     }
     val availableCategories = categoriesByType[typeKey].orEmpty()
-
-    val tagSuggestions = remember(tagInput, availableTags, tags) {
-        if (tagInput.isBlank()) availableTags.filter { it !in tags }.take(5)
-        else availableTags.filter { it.contains(tagInput, ignoreCase = true) && it !in tags }.take(5)
-    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -114,7 +104,7 @@ fun TransactionEditDialog(
                     textStyle = AmountTypography.Large.copy(color = amountAccent),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Tokens.Radius.sm),
+                    shape = RoundedCornerShape(Tokens.Radius.md),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
 
@@ -125,77 +115,15 @@ fun TransactionEditDialog(
                     label = { Text("备注") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Tokens.Radius.md),
                 )
 
-                // 标签输入区
-                Text("标签", style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
-                ) {
-                    tags.forEach { tag ->
-                        InputChip(
-                            selected = false,
-                            onClick = { tags = tags - tag },
-                            label = { Text(tag) },
-                            trailingIcon = {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = "移除标签",
-                                    modifier = Modifier.size(Tokens.IconSize.sm),
-                                )
-                            },
-                            modifier = Modifier.height(28.dp),
-                        )
-                    }
-                    OutlinedTextField(
-                        value = tagInput,
-                        onValueChange = { value ->
-                            tagInput = value
-                            showTagSuggestions = true
-                        },
-                        placeholder = { Text("添加标签", style = MaterialTheme.typography.bodySmall) },
-                        modifier = Modifier.weight(1f).heightIn(min = 44.dp),
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodySmall,
-                        shape = RoundedCornerShape(Tokens.Radius.sm),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                        ),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = {
-                            if (tagInput.isNotBlank()) {
-                                val trimmed = tagInput.trim()
-                                if (trimmed !in tags) {
-                                    tags = tags + trimmed
-                                }
-                                tagInput = ""
-                                showTagSuggestions = false
-                            }
-                        }),
-                    )
-                }
-                if (tagSuggestions.isNotEmpty()) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
-                        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs),
-                    ) {
-                        tagSuggestions.forEach { suggestion ->
-                            SuggestionChip(
-                                onClick = {
-                                    tags = tags + suggestion
-                                    tagInput = ""
-                                    showTagSuggestions = false
-                                },
-                                label = { Text(suggestion) },
-                                modifier = Modifier.height(26.dp),
-                            )
-                        }
-                    }
-                }
+                // 标签：复用全 App 唯一 TagEditor（AppChip 视觉）
+                TagEditor(
+                    tags = tags,
+                    availableTags = availableTags,
+                    onTagsChanged = { tags = it },
+                )
 
                 if (type != "transfer") {
                     // 分类选择

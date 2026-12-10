@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,10 +21,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.aibill.android.presentation.components.AmountFormatter
+import com.aibill.android.presentation.components.AmountText
 import com.aibill.android.presentation.components.AppTopBar
+import com.aibill.android.presentation.components.ConfirmDialog
 import com.aibill.android.presentation.components.EmptyState
 import com.aibill.android.presentation.components.ErrorState
+import com.aibill.android.presentation.components.GroupedDivider
 import com.aibill.android.presentation.components.GroupedList
 import com.aibill.android.presentation.components.GroupedRow
 import com.aibill.android.presentation.components.TrailingIconButton
@@ -33,7 +34,6 @@ import com.aibill.android.presentation.components.LoadingState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aibill.android.presentation.theme.AmountTypography
-import com.aibill.android.presentation.theme.AppTextButton
 import com.aibill.android.presentation.theme.Tokens
 import com.aibill.android.presentation.theme.semantic
 
@@ -93,12 +93,13 @@ fun TrashScreen(
                     ) {
                         item(key = "group", contentType = "group") {
                             GroupedList {
-                                uiState.items.forEach { item ->
+                                uiState.items.forEachIndexed { index, item ->
                                     TrashRow(
                                         transaction = item,
                                         onRestore = { item.id?.let { viewModel.restoreTransaction(it) } },
                                         onPermanentDelete = { deleteConfirmId = item.id },
                                     )
+                                    if (index < uiState.items.size - 1) GroupedDivider()
                                 }
                             }
                         }
@@ -110,23 +111,16 @@ fun TrashScreen(
 
     // 永久删除确认弹窗
     deleteConfirmId?.let { id ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirmId = null },
-            title = { Text("永久删除") },
-            text = { Text("确定永久删除这笔记录吗？此操作不可恢复。") },
-            confirmButton = {
-                AppTextButton(
-                    text = "删除",
-                    onClick = {
-                        viewModel.permanentDelete(id)
-                        deleteConfirmId = null
-                    },
-                    isDestructive = true,
-                )
+        ConfirmDialog(
+            title = "永久删除",
+            message = "确定永久删除这笔记录吗？此操作不可恢复。",
+            confirmText = "删除",
+            isDestructive = true,
+            onConfirm = {
+                viewModel.permanentDelete(id)
+                deleteConfirmId = null
             },
-            dismissButton = {
-                AppTextButton(text = "取消", onClick = { deleteConfirmId = null })
-            }
+            onDismiss = { deleteConfirmId = null },
         )
     }
 }
@@ -138,9 +132,6 @@ private fun TrashRow(
     onRestore: () -> Unit,
     onPermanentDelete: () -> Unit,
 ) {
-    val isExpense = transaction.type == com.aibill.android.domain.model.TransactionType.EXPENSE
-    val prefix = if (isExpense) "-" else "+"
-    val amountColor = if (isExpense) MaterialTheme.semantic.expense else MaterialTheme.semantic.income
     var menuExpanded by remember { mutableStateOf(false) }
 
     GroupedRow(
@@ -152,10 +143,11 @@ private fun TrashRow(
         // 回收站里也要能一眼看出「这是哪类消费」，用分类的 emoji 头像
         leadingEmoji = transaction.categoryIcon ?: DEFAULT_TX_ICON,
         trailing = {
-            Text(
-                text = "$prefix${AmountFormatter.toYuanDisplay(transaction.amount)}",
+            AmountText(
+                amount = transaction.amount,
+                type = transaction.type,
                 style = AmountTypography.Stat,
-                color = amountColor,
+                showSign = true,
             )
             // 统一走溢出菜单（与分类管理/账户管理一致）。
             // 顺带把「永久删除」收进菜单里，不再裸露在行尾 —— 破坏性操作不该

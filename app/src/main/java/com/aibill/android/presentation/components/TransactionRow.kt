@@ -1,6 +1,8 @@
 package com.aibill.android.presentation.components
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -32,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.aibill.android.domain.model.Transaction
 import com.aibill.android.domain.model.TransactionSource
@@ -50,15 +53,20 @@ import com.aibill.android.presentation.theme.Tokens
  * - 整行按下时向右微缩 2%，确认"点到了"
  *
  * @param onClick 点击回调。为 null 时不消费点击（用于纯展示场景）
+ * @param onLongClick 长按回调（流水列表弹操作菜单）。为 null 时不响应长按
  * @param highlight 高亮该行（如从外部深链跳进来要定位的那一行），底色微染品牌色
+ * @param horizontalPadding 行内水平留白。首页分组卡内用默认 lg；流水整页用 screenHorizontal
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionRow(
     transaction: Transaction,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     highlight: Boolean = false,
     showTime: Boolean = true,
+    horizontalPadding: Dp = Tokens.Spacing.lg,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -81,14 +89,15 @@ fun TransactionRow(
             )
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(
+                    Modifier.combinedClickable(
                         interactionSource = interaction,
                         indication = null,
                         onClick = onClick,
+                        onLongClick = onLongClick,
                     )
                 } else Modifier,
             )
-            .padding(horizontal = Tokens.Spacing.lg, vertical = Tokens.Spacing.md)
+            .padding(horizontal = horizontalPadding, vertical = Tokens.Spacing.md)
             .scale(scale),
         verticalAlignment = Alignment.CenterVertically,
     ) {

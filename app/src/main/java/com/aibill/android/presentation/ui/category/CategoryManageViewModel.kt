@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,12 +22,18 @@ class CategoryManageViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
+    // 首帧加载态：任一流首次发射后翻 false（粘性）。区分「正在加载」与「真的没有分类」。
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
     val expenseCategories: StateFlow<List<Category>> =
         categoryRepository.observeCategories("expense")
+            .onEach { _isLoading.value = false }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val incomeCategories: StateFlow<List<Category>> =
         categoryRepository.observeCategories("income")
+            .onEach { _isLoading.value = false }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _toastMessage = MutableStateFlow<String?>(null)

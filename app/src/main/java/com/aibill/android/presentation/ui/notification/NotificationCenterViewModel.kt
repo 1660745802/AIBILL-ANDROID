@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -110,7 +111,15 @@ class NotificationCenterViewModel @Inject constructor(
     val allNotifications: StateFlow<List<NotificationRecord>> =
         reviewQueue.observe(
             System.currentTimeMillis() - 24 * 60 * 60 * 1000L,
-        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        ).onEach { _isInitialLoad.value = false }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * 首帧加载标记：本地 Room 流首次发射前为 true，避免空列表闪现 EmptyState。
+     * 数据源是响应式本地库（无网络错误通道），故不设 error 态。
+     */
+    private val _isInitialLoad = MutableStateFlow(true)
+    val isInitialLoad: StateFlow<Boolean> = _isInitialLoad.asStateFlow()
 
     val pendingCount: StateFlow<Int> = reviewQueue.observePendingCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)

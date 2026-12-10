@@ -33,9 +33,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aibill.android.domain.model.Category
 import com.aibill.android.presentation.components.AppTopBar
 import com.aibill.android.presentation.components.CategoryAvatar
+import com.aibill.android.presentation.components.ConfirmDialog
 import com.aibill.android.presentation.components.EmptyState
+import com.aibill.android.presentation.components.GroupedDivider
 import com.aibill.android.presentation.components.GroupedList
 import com.aibill.android.presentation.components.GroupedRow
+import com.aibill.android.presentation.components.LoadingState
 import com.aibill.android.presentation.components.TrailingIconButton
 import com.aibill.android.presentation.components.Pill
 import com.aibill.android.presentation.components.PillTone
@@ -52,6 +55,7 @@ fun CategoryManageScreen(
 ) {
     val expenseCategories by viewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by viewModel.incomeCategories.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
     var selectedType by remember { mutableStateOf("expense") }
@@ -94,7 +98,9 @@ fun CategoryManageScreen(
 
             val categories = if (selectedType == "expense") expenseCategories else incomeCategories
 
-            if (categories.isEmpty()) {
+            if (isLoading) {
+                LoadingState(modifier = Modifier.fillMaxSize())
+            } else if (categories.isEmpty()) {
                 EmptyState(
                     title = "还没有${if (selectedType == "expense") "支出" else "收入"}分类",
                     subtitle = "点击右上角 + 新建一个分类，记账时就能选它了",
@@ -114,12 +120,13 @@ fun CategoryManageScreen(
                 ) {
                     item(key = "group", contentType = "group") {
                         GroupedList {
-                            categories.forEach { category ->
+                            categories.forEachIndexed { index, category ->
                                 CategoryRow(
                                     category = category,
                                     onClick = { editCategory = category },
                                     onDeactivate = { deleteCategory = category },
                                 )
+                                if (index < categories.size - 1) GroupedDivider()
                             }
                         }
                     }
@@ -160,23 +167,16 @@ fun CategoryManageScreen(
 
     // 停用确认弹窗
     deleteCategory?.let { cat ->
-        AlertDialog(
-            onDismissRequest = { deleteCategory = null },
-            title = { Text("停用分类") },
-            text = { Text("确定停用「${cat.name}」吗？停用后不会显示在记账选项中。") },
-            confirmButton = {
-                AppTextButton(
-                    text = "停用",
-                    onClick = {
-                        viewModel.deleteCategory(cat.id)
-                        deleteCategory = null
-                    },
-                    isDestructive = true,
-                )
+        ConfirmDialog(
+            title = "停用分类",
+            message = "确定停用「${cat.name}」吗？停用后不会显示在记账选项中。",
+            confirmText = "停用",
+            isDestructive = true,
+            onConfirm = {
+                viewModel.deleteCategory(cat.id)
+                deleteCategory = null
             },
-            dismissButton = {
-                AppTextButton(text = "取消", onClick = { deleteCategory = null })
-            }
+            onDismiss = { deleteCategory = null },
         )
     }
 }
@@ -190,7 +190,7 @@ private fun CategoryRow(
     var menuExpanded by remember { mutableStateOf(false) }
     GroupedRow(
         title = category.name,
-        subtitle = "排序 ${category.sortOrder}",
+        subtitle = null,
         onClick = onClick,
         showChevron = false,
         // 分类是 emoji 表示的，列表里必须能看到，否则用户无法快速区分

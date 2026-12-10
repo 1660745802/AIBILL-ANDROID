@@ -97,6 +97,7 @@ fun CategoryDonutChart(
     categories: List<CategoryStat>,
     selectedTab: String,
     onCategoryClick: (Int) -> Unit = {},
+    centerLabel: String = "本月",
     modifier: Modifier = Modifier,
 ) {
     val base = if (selectedTab == "expense") {
@@ -135,7 +136,7 @@ fun CategoryDonutChart(
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val w = size.width
                         val h = size.height
-                        val strokeWidth = 26f
+                        val strokeWidth = Tokens.Chart.donutStroke.toPx()
                         val arcSize = Size(w - strokeWidth, h - strokeWidth)
                         val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
                         val safeTotal = total.coerceAtLeast(1)
@@ -185,7 +186,7 @@ fun CategoryDonutChart(
                             maxLines = 1,
                         )
                         Text(
-                            text = "本月",
+                            text = centerLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -283,6 +284,7 @@ fun CategoryRankList(
                     rank = idx + 1,
                     category = cat,
                     color = rowColor,
+                    amountColor = base,
                     fillFraction = (cat.percent / maxPercent).toFloat().coerceIn(0f, 1f),
                     onClick = { onCategoryClick(cat.categoryId) },
                 )
@@ -299,6 +301,7 @@ private fun CategoryRankRow(
     rank: Int,
     category: CategoryStat,
     color: Color,
+    amountColor: Color,
     fillFraction: Float,
     onClick: () -> Unit,
 ) {
@@ -374,7 +377,7 @@ private fun CategoryRankRow(
         Spacer(Modifier.width(Tokens.Spacing.md))
         AmountText(
             amount = category.amount,
-            color = color,
+            color = amountColor,
             style = MaterialTheme.typography.bodyMedium,
             showSign = false,
         )

@@ -9,12 +9,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
+import com.aibill.android.presentation.theme.AmountTypography
 import com.aibill.android.presentation.theme.ExpenseColor
 import com.aibill.android.presentation.theme.IncomeColor
 import com.aibill.android.presentation.theme.Tokens
@@ -73,21 +71,25 @@ fun AmountInput(
             placeholder = {
                 Text(
                     placeholder,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = accent.copy(alpha = 0.4f),
-                    textAlign = TextAlign.Center,
+                    style = AmountTypography.Large.copy(
+                        color = accent.copy(alpha = 0.4f),
+                        textAlign = TextAlign.Center,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
-            textStyle = TextStyle(
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+            textStyle = AmountTypography.Large.copy(
                 color = accent,
                 textAlign = TextAlign.Center,
             ),
             prefix = {
-                Text("¥", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = accent)
+                Text(
+                    "¥",
+                    style = AmountTypography.Large.copy(
+                        color = accent,
+                        fontSize = AmountTypography.Large.fontSize * 0.85f,
+                    ),
+                )
             },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),

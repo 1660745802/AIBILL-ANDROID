@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,10 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import com.aibill.android.domain.model.Category
 import com.aibill.android.presentation.theme.Tokens
-import com.aibill.android.presentation.theme.semantic
 
 /**
  * 记账页数字键盘。
@@ -91,7 +90,7 @@ fun NumericKeypad(
                         } else {
                             Text(
                                 text = key,
-                                fontSize = 24.sp,
+                                fontSize = Tokens.Keypad.digitSize,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -205,16 +204,23 @@ internal fun RecordCategoryGrid(
  */
 @Composable
 internal fun NoCategoriesHint(modifier: Modifier = Modifier) {
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Tokens.Spacing.xl, vertical = Tokens.Spacing.xxl),
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.sm),
     ) {
+        Icon(
+            imageVector = Icons.Outlined.Category,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(Tokens.IconSize.lg),
+        )
         Text(
             text = "当前类型下还没有分类，去「我的 → 分类管理」添加一个",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.semantic.transfer,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

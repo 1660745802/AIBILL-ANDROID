@@ -1,6 +1,7 @@
 package com.aibill.android.presentation.theme
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * UI 设计令牌。**所有屏幕的间距/圆角/高度必须走这里**，禁止在屏幕内硬编码 .dp。
@@ -114,6 +115,8 @@ object Tokens {
         val thin = 1.dp
         val thick = 2.dp
         val selected = 2.dp
+        /** 摘要英雄区顶部的语义 accent 边（Android 的「仪表边」签名） */
+        val accent = 3.dp
     }
 
     /** Chip / 标签的统一度量，避免各处手写导致高度参差 */
@@ -136,6 +139,21 @@ object Tokens {
     object Keypad {
         val keyHeight = 56.dp
         val gap = Spacing.md
+
+        /** 键面数字字号 */
+        val digitSize = 24.sp
+    }
+
+    /** 品牌标记 / 应用锁等大图标元素的固定度量（登录页与锁屏共用图标尺寸） */
+    object Brand {
+        /** 登录页品牌方块边长 */
+        val markSize = 72.dp
+
+        /** 应用锁圆形底直径 */
+        val lockSize = 88.dp
+
+        /** 品牌方块 / 应用锁内的图标尺寸 */
+        val iconSize = 38.dp
     }
 
     /**
@@ -149,8 +167,21 @@ object Tokens {
         /** 比例条 / 环形图环宽 */
         val barThickness = 6.dp
 
+        /** 分类环形图环宽（dp，Canvas 内按密度转 px，避免高 DPI 上过细） */
+        val donutStroke = 12.dp
+
         /** 分类占比进度条高度 */
         val progressHeight = 4.dp
+    }
+
+    /** 空/错/加载状态的固定度量，避免各屏手写 72/32/280dp */
+    object State {
+        /** 空状态图标圆形底直径 */
+        val iconCircle = 72.dp
+        /** 圆底内的图标尺寸 */
+        val icon = 32.dp
+        /** 副标题限宽，避免长句撑满屏幕 */
+        val subtitleMaxWidth = 280.dp
     }
 
     /**

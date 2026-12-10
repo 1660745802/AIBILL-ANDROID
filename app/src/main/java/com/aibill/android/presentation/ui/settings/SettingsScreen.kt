@@ -63,6 +63,7 @@ import com.aibill.android.presentation.components.GroupedRow
 import com.aibill.android.presentation.components.SectionHeader
 import com.aibill.android.presentation.components.SegmentedControl
 import com.aibill.android.presentation.theme.AppTextButton
+import com.aibill.android.presentation.theme.PrimaryButton
 import com.aibill.android.presentation.theme.Tokens
 import com.aibill.android.presentation.theme.semantic
 
@@ -289,9 +290,12 @@ fun SettingsScreen(
     pendingUpdate?.let { info ->
         AlertDialog(
             onDismissRequest = { if (!info.forceUpdate) pendingUpdate = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(Tokens.Radius.xl),
             title = {
                 Text(
                     if (info.forceUpdate) "必须升级到 ${info.versionName}" else "发现新版本 ${info.versionName}",
+                    style = MaterialTheme.typography.titleLarge,
                     color = if (info.forceUpdate) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface,
                 )
@@ -444,50 +448,21 @@ private fun InfoRow(
 }
 
 /**
- * 外观 - 主题切换。标题行 + 共享 [SegmentedControl]（跟随系统 / 浅色 / 深色）。
+ * 外观 - 主题切换。标题行走共享 [GroupedRow] 规范（中性图标盒 + ListTitle），
+ * 下方接共享 [SegmentedControl]（跟随系统 / 浅色 / 深色）。
  */
 @Composable
 private fun ThemeRow(
     themeMode: String,
     onThemeChanged: (String) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Tokens.Spacing.lg, vertical = Tokens.Spacing.md),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(Tokens.Avatar.md)
-                    .background(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(Tokens.Radius.sm),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Default.DarkMode,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(modifier = Modifier.size(Tokens.Spacing.lg))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "深色模式",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    "跟随系统、浅色或深色",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(Tokens.Spacing.md))
+    Column(modifier = Modifier.fillMaxWidth()) {
+        GroupedRow(
+            title = "深色模式",
+            subtitle = "跟随系统、浅色或深色",
+            icon = Icons.Default.DarkMode,
+            showChevron = false,
+        )
         SegmentedControl(
             selected = themeMode,
             onSelected = onThemeChanged,
@@ -496,7 +471,10 @@ private fun ThemeRow(
                 "light" to "浅色",
                 "dark" to "深色",
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Tokens.Spacing.lg)
+                .padding(bottom = Tokens.Spacing.md),
         )
     }
 }
@@ -543,7 +521,9 @@ private fun ChangePasswordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("修改密码") },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(Tokens.Radius.xl),
+        title = { Text("修改密码", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.md)) {
                 OutlinedTextField(
@@ -583,7 +563,12 @@ private fun ChangePasswordDialog(
             }
         },
         confirmButton = {
-            AppTextButton(text = "确认", onClick = { onConfirm(oldPwd, newPwd) }, enabled = canConfirm)
+            PrimaryButton(
+                text = "确认",
+                onClick = { onConfirm(oldPwd, newPwd) },
+                enabled = canConfirm,
+                tall = false,
+            )
         },
         dismissButton = { AppTextButton(text = "取消", onClick = onDismiss) },
     )

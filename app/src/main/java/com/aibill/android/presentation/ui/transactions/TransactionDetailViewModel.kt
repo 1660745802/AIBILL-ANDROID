@@ -211,6 +211,12 @@ class TransactionDetailViewModel @Inject constructor(
         }
     }
 
+    /** 加载失败后的重试入口（错误态按钮）。 */
+    fun retry() {
+        _uiState.update { it.copy(isLoading = true, error = null) }
+        loadTransaction()
+    }
+
     private fun loadTransaction() {
         viewModelScope.launch {
             when (val result = transactionRepository.getTransaction(transactionId)) {

@@ -154,6 +154,7 @@ private fun StatsContent(
                 CategoryDonutChart(
                     categories = state.categoryStats,
                     selectedTab = state.selectedTab,
+                    centerLabel = if (isCurrentMonth) "本月" else "${state.month}月",
                     onCategoryClick = { categoryId ->
                         onNavigateToCategoryTransactions(
                             categoryId,

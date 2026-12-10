@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -430,8 +431,8 @@ private fun SaveButton(
     ) {
         if (isSaving) {
             CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                strokeWidth = 2.dp,
+                modifier = Modifier.size(Tokens.IconSize.sm),
+                strokeWidth = Tokens.Border.thick,
                 color = content,
             )
         } else {
@@ -717,11 +718,11 @@ private fun AiQuickInputBar(
             singleLine = true,
             enabled = !isParsing,
             shape = RoundedCornerShape(Tokens.Radius.sm),
-            // 默认 OutlinedTextField 高 56dp，这里压到 48dp（= 触控目标下限），
-            // 把省下的高度让给分类选择区
+            // 默认 OutlinedTextField 高 56dp；用 heightIn(min) 保证不低于触控下限，
+            // 又不强行压到 48dp 裁切单行文本/图标。
             modifier = Modifier
                 .weight(1f)
-                .height(Tokens.TouchTarget.normal),
+                .heightIn(min = Tokens.TouchTarget.normal),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { if (inputText.isNotBlank()) onParse() }),
             colors = OutlinedTextFieldDefaults.colors(
@@ -743,8 +744,8 @@ private fun AiQuickInputBar(
         ) {
             if (isParsing) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(Tokens.IconSize.sm),
+                    strokeWidth = Tokens.Border.thick,
                     color = MaterialTheme.colorScheme.primary,
                 )
             } else {

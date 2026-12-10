@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,6 +141,20 @@ object AmountFormatter {
     const val PRIVACY_MASK = "¥***"
 }
 
+/** 读屏语义：把「-¥32.50」读成「支出 32.50 元」；隐私模式不报数。 */
+private fun spokenAmount(amountFen: Int, type: TransactionType?, privacy: Boolean): String {
+    if (privacy) return "金额已隐藏"
+    val abs = Math.abs(amountFen.toLong())
+    val yuan = String.format(Locale.US, "%d.%02d", abs / 100, abs % 100)
+    val label = when (type) {
+        TransactionType.EXPENSE -> "支出 "
+        TransactionType.INCOME -> "收入 "
+        TransactionType.TRANSFER -> "转账 "
+        null -> ""
+    }
+    return "$label$yuan 元"
+}
+
 /**
  * 统一金额显示（单行、等宽数字）。
  *
@@ -174,7 +190,7 @@ fun AmountText(
     }
     Text(
         text = text,
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = spokenAmount(amount, type, privacy) },
         style = style.copy(
             color = finalColor,
             fontWeight = FontWeight.Bold,
@@ -208,7 +224,10 @@ fun AmountHero(
         TransactionType.INCOME -> semantics.income
         TransactionType.TRANSFER -> semantics.transfer
     }
-    Row(modifier = modifier, verticalAlignment = AlignmentBaseline) {
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spokenAmount(amount, type, false) },
+        verticalAlignment = AlignmentBaseline,
+    ) {
         Text(
             text = "¥",
             style = AmountTypography.Hero.copy(
@@ -275,7 +294,7 @@ fun TrendIndicator(
             text = suffix + "持平",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
-            modifier = modifier,
+            modifier = modifier.semantics { contentDescription = "${suffix}持平" },
         )
         return
     }
@@ -286,7 +305,9 @@ fun TrendIndicator(
         MaterialTheme.semantic.income
     }
     Row(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = "${suffix}${if (rising) "上升" else "下降"} ${kotlin.math.abs(percent)}%"
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs),
     ) {

@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
  */
 
 private val ButtonShape = androidx.compose.foundation.shape.RoundedCornerShape(Tokens.Radius.md)
-private const val HEIGHT_PRIMARY = 52
-private const val HEIGHT_NORMAL = 44
+private const val HEIGHT_PRIMARY = 52   // = Tokens.TouchTarget.large
+private const val HEIGHT_NORMAL = 48    // = Tokens.TouchTarget.normal（达标触控，旧值 44 偏小）
 
 /** 主按钮：品牌主色填充，用于页面最重要的操作 */
 @Composable
@@ -221,12 +221,12 @@ private fun ButtonContent(
         ) {
             if (loading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(Tokens.IconSize.sm),
+                    strokeWidth = Tokens.Border.thick,
                     color = contentColor,
                 )
             } else if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(Tokens.IconSize.sm))
             }
             if (icon != null || loading) {
                 androidx.compose.foundation.layout.Spacer(

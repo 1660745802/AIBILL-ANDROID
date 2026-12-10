@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Category
@@ -47,7 +48,10 @@ import com.aibill.android.presentation.components.AmountInput
 import com.aibill.android.presentation.components.AppCard
 import com.aibill.android.presentation.components.AppHeroCard
 import com.aibill.android.presentation.components.AppTopBar
+import com.aibill.android.presentation.components.ConfirmDialog
+import com.aibill.android.presentation.components.ErrorState
 import com.aibill.android.presentation.components.GroupedDivider
+import com.aibill.android.presentation.components.LoadingState
 import com.aibill.android.presentation.theme.PrimaryButtonBlock
 import com.aibill.android.presentation.components.SectionHeader
 import com.aibill.android.presentation.components.TypeSegmentedControl
@@ -84,6 +88,7 @@ fun TransactionDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { event ->
@@ -96,6 +101,20 @@ fun TransactionDetailScreen(
         }
     }
 
+    if (showDeleteConfirm) {
+        ConfirmDialog(
+            title = "删除这笔记录",
+            message = "删除后可在回收站保留 30 天，期间随时可恢复。",
+            confirmText = "删除",
+            isDestructive = true,
+            onConfirm = {
+                showDeleteConfirm = false
+                viewModel.onDelete()
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -106,7 +125,7 @@ fun TransactionDetailScreen(
                 onBack = onNavigateBack,
                 actions = {
                     IconButton(
-                        onClick = viewModel::onDelete,
+                        onClick = { showDeleteConfirm = true },
                         enabled = !uiState.isSaving,
                     ) {
                         Icon(
@@ -119,7 +138,7 @@ fun TransactionDetailScreen(
             )
         },
         bottomBar = {
-            if (!uiState.isLoading) {
+            if (!uiState.isLoading && uiState.error == null) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     PrimaryButtonBlock(
                         text = "保存修改",
@@ -136,17 +155,15 @@ fun TransactionDetailScreen(
         },
     ) { innerPadding ->
         if (uiState.isLoading) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(Tokens.Spacing.md))
-                Text("加载中...", style = MaterialTheme.typography.bodyMedium)
-            }
+            LoadingState(modifier = Modifier.padding(innerPadding))
+        } else if (uiState.error != null) {
+            ErrorState(
+                title = "没能加载这笔记录",
+                subtitle = uiState.error ?: "请稍后重试",
+                icon = Icons.Default.CloudOff,
+                onAction = { viewModel.retry() },
+                modifier = Modifier.padding(innerPadding),
+            )
         } else {
             Column(
                 modifier = Modifier
@@ -279,7 +296,7 @@ fun TransactionDetailScreen(
 
 /**
  * 金额 Hero 区：类型分段控件 + 大金额输入 + 分类名。
- * 用 primaryContainer 作底，是全页唯一的重量级容器。
+ * 用 [AppHeroCard] 的 tonal 微染底 + 顶部语义「仪表边」（随类型切换），是全页唯一的重量级容器。
  */
 @Composable
 private fun AmountHeroSection(
@@ -290,8 +307,11 @@ private fun AmountHeroSection(
     onAmountChanged: (String) -> Unit,
 ) {
     AppHeroCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        accent = when (type) {
+            "income" -> MaterialTheme.semantic.income
+            "transfer" -> MaterialTheme.semantic.transfer
+            else -> MaterialTheme.semantic.expense
+        },
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             vertical = Tokens.Spacing.lg,
         ),

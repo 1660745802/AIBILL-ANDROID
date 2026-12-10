@@ -71,7 +71,7 @@ fun AppLockScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
+                        .size(Tokens.Brand.lockSize)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
@@ -79,7 +79,7 @@ fun AppLockScreen(
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        modifier = Modifier.size(38.dp),
+                        modifier = Modifier.size(Tokens.Brand.iconSize),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }

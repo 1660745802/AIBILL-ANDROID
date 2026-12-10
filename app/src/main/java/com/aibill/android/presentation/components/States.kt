@@ -60,7 +60,7 @@ fun EmptyState(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(72.dp)
+                        .size(Tokens.State.iconCircle)
                         .background(
                             color = iconTint.copy(alpha = 0.10f),
                             shape = CircleShape,
@@ -70,7 +70,7 @@ fun EmptyState(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(Tokens.State.icon),
                         tint = iconTint.copy(alpha = 0.85f),
                     )
                 }
@@ -89,7 +89,7 @@ fun EmptyState(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 280.dp),
+                    modifier = Modifier.widthIn(max = Tokens.State.subtitleMaxWidth),
                 )
             }
             if (actionText != null && onAction != null) {
@@ -155,7 +155,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(Tokens.Avatar.md),
-            strokeWidth = 3.dp,
+            strokeWidth = Tokens.Border.thick,
             color = MaterialTheme.colorScheme.primary,
         )
     }
@@ -174,7 +174,7 @@ fun AppendLoading(modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(Tokens.IconSize.lg),
-            strokeWidth = 2.dp,
+            strokeWidth = Tokens.Border.thick,
             color = MaterialTheme.colorScheme.primary,
         )
     }

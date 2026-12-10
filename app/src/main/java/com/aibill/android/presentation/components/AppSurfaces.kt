@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,14 +95,27 @@ fun AppCard(
 
 /**
  * 大号汇总卡（首页月度卡 / 统计汇总卡 / 我的 Hero）。
- * 圆角 xl（24dp），内边距更大，是页面里唯一的"重量级"容器。
+ *
+ * 设计签名（见 docs/UI-DESIGN.md §4）：页面里唯一「响」的容器。
+ * - 底：tonal 微染——`surfaceContainerLow` 向 `primaryContainer` 低比例混合，
+ *   浅色是柔和青底、深色是极淡青染，两档都干净，不用会在深色下发糊的满铺渐变。
+ * - 顶：一条 [accent] 语义色「仪表边」（默认 primary，支出/收入场景可传语义色）。
+ * - 形：Radius.xl(24)、零阴影 + 可选 hairline 边。
+ *
+ * 调用方不应再把 [containerColor] override 成灰底——那会让英雄区失去焦点。
  */
 @Composable
 fun AppHeroCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    showAccent: Boolean = true,
+    containerColor: Color = lerp(
+        MaterialTheme.colorScheme.surfaceContainerLow,
+        MaterialTheme.colorScheme.primaryContainer,
+        0.16f,
+    ),
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(Tokens.Spacing.cardPadding),
     content: @Composable ColumnScope.() -> Unit,
@@ -114,10 +128,21 @@ fun AppHeroCard(
                 .clip(shape)
                 .background(containerColor)
                 .then(if (border != null) Modifier.border(border, shape) else Modifier)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(contentPadding),
-            content = content,
-        )
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        ) {
+            if (showAccent) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(Tokens.Border.accent)
+                        .background(accent),
+                )
+            }
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content,
+            )
+        }
     }
 }
 
@@ -208,13 +233,14 @@ fun GroupedList(
 /**
  * 分组列表内的分隔线。
  *
- * 缩进对齐规则：起点 = 列表内边距(16) + 图标容器宽(36) + 图标文字间距(16) = 68dp。
- * 线只出现在「文字区」，不会切到图标上，视觉上更干净。
+ * 缩进对齐 [GroupedRow] 的文字起点：行内边距(lg) + 图标盒宽(Avatar.md) + 图标文字间距(lg)。
+ * 用令牌推导而非硬编 68dp，几何变了分隔线自动跟随。线只出现在文字区，不切图标。
  */
 @Composable
 fun GroupedDivider(modifier: Modifier = Modifier) {
+    val indent = Tokens.Spacing.lg + Tokens.Avatar.md + Tokens.Spacing.lg
     HorizontalDivider(
-        modifier = modifier.padding(start = 68.dp, end = Tokens.Spacing.lg),
+        modifier = modifier.padding(start = indent, end = Tokens.Spacing.lg),
         thickness = Tokens.Border.hairline,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
     )
@@ -296,7 +322,7 @@ fun GroupedRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(Tokens.IconSize.md),
                 )
             }
             Spacer(Modifier.size(Tokens.Spacing.lg))

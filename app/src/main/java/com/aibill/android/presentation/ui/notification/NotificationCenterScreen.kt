@@ -3,6 +3,7 @@ package com.aibill.android.presentation.ui.notification
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -21,7 +23,10 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -41,6 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,9 +61,11 @@ import com.aibill.android.presentation.components.AppTopBar
 import com.aibill.android.presentation.components.AmountText
 import com.aibill.android.presentation.components.ConfirmDialog
 import com.aibill.android.presentation.components.EmptyState
+import com.aibill.android.presentation.components.LoadingState
 import com.aibill.android.presentation.theme.AmountTypography
 import com.aibill.android.presentation.theme.AppTextStyles
 import com.aibill.android.presentation.theme.AppOutlinedButton
+import com.aibill.android.presentation.theme.AppTextButton
 import com.aibill.android.presentation.theme.PrimaryButton
 import com.aibill.android.presentation.theme.Tokens
 import com.aibill.android.presentation.theme.semantic
@@ -72,6 +83,7 @@ import java.time.format.DateTimeFormatter
 fun NotificationCenterScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    onNavigateToPermissionGuide: () -> Unit = {},
     viewModel: NotificationCenterViewModel = hiltViewModel(),
 ) {
     val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
@@ -162,8 +174,11 @@ fun NotificationCenterScreen(
     ) { paddingValues ->
         val nlsConnected by viewModel.nlsConnected.collectAsStateWithLifecycle()
         val allItems by viewModel.allNotifications.collectAsStateWithLifecycle()
+        val isInitialLoad by viewModel.isInitialLoad.collectAsStateWithLifecycle()
 
-        if (allItems.isEmpty()) {
+        if (isInitialLoad) {
+            LoadingState(modifier = Modifier.padding(paddingValues))
+        } else if (allItems.isEmpty()) {
             EmptyState(
                 icon = Icons.Outlined.NotificationsNone,
                 title = "没有待确认的通知",
@@ -175,11 +190,15 @@ fun NotificationCenterScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = Tokens.Spacing.lg),
+                    .padding(horizontal = Tokens.Spacing.screenHorizontal),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.sm),
             ) {
                 item(key = "health_status", contentType = "health") {
-                    NlsHealthCard(isConnected = nlsConnected, pendingCount = pendingCount)
+                    NlsHealthCard(
+                        isConnected = nlsConnected,
+                        pendingCount = pendingCount,
+                        onFix = onNavigateToPermissionGuide,
+                    )
                     Spacer(Modifier.height(Tokens.Spacing.xs))
                 }
 
@@ -256,6 +275,22 @@ private fun NotificationItem(
     modifier: Modifier = Modifier,
 ) {
     val amount = item.parsedAmount
+    // 读屏组合语义：来源 + 金额 + 状态一次读完（PRODUCT.md §6.1（读屏语义））。
+    // 只合并信息行，不合并整卡——「确认入账 / 忽略」按钮须保持各自可聚焦。
+    val sourceName = NotificationSourceMapping.friendlyName(item.packageName)
+    val typeLabel = when (item.parsedType) {
+        "income" -> "收入 "
+        "transfer" -> "转账 "
+        "expense" -> "支出 "
+        else -> ""
+    }
+    val amountSpeech = if (amount != null) {
+        val abs = Math.abs(amount.toLong())
+        typeLabel + String.format(java.util.Locale.US, "%d.%02d", abs / 100, abs % 100) + " 元"
+    } else {
+        "金额待识别"
+    }
+    val cardSpeech = "来自$sourceName、$amountSpeech、待确认"
 
     Column(
         modifier = modifier
@@ -264,12 +299,13 @@ private fun NotificationItem(
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(Tokens.Spacing.md),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // 来源 App 的 emoji 图标 —— 这是通知内容自带的，保留但弱化尺寸
-            Text(
-                text = item.content.substringBefore(" ").take(1).ifBlank { "🔔" },
-                style = MaterialTheme.typography.titleMedium,
-            )
+        Row(
+            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = cardSpeech },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // 来源 App 图标 —— 装饰性，读屏由信息行的组合语义覆盖。
+            // 用矢量图标按来源类型区分，不再取正文首字符（跨设备/跨语言不可靠）。
+            SourceIcon(packageName = item.packageName)
             Spacer(Modifier.width(Tokens.Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -298,7 +334,7 @@ private fun NotificationItem(
                         "expense" -> TransactionType.EXPENSE
                         else -> null
                     },
-                    style = AmountTypography.Large,
+                    style = AmountTypography.Row,
                     showSign = false,
                 )
             } else {
@@ -348,7 +384,7 @@ private fun NotificationItem(
  * 色弱用户完全读不出来。现在换成矢量图标（心跳 / 断开）+ 文字状态 + 修复入口。
  */
 @Composable
-private fun NlsHealthCard(isConnected: Boolean, pendingCount: Int) {
+private fun NlsHealthCard(isConnected: Boolean, pendingCount: Int, onFix: () -> Unit) {
     val semantics = MaterialTheme.semantic
     val container = if (isConnected) semantics.successContainer else semantics.dangerContainer
     val fg = if (isConnected) MaterialTheme.semantic.income else semantics.danger
@@ -386,6 +422,10 @@ private fun NlsHealthCard(isConnected: Boolean, pendingCount: Int) {
                 color = fg.copy(alpha = 0.8f),
             )
         }
+        if (!isConnected) {
+            Spacer(Modifier.width(Tokens.Spacing.sm))
+            AppTextButton(text = "去设置", onClick = onFix)
+        }
     }
 }
 
@@ -402,7 +442,7 @@ private fun ConfirmedSummaryCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Tokens.Radius.md))
+            .clip(RoundedCornerShape(Tokens.Radius.lg))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onToggle)
             .padding(horizontal = Tokens.Spacing.md, vertical = Tokens.Spacing.md),
@@ -424,7 +464,7 @@ private fun ConfirmedSummaryCard(
         )
         AmountText(
             amount = totalAmount,
-            type = TransactionType.EXPENSE,
+            type = null,
             style = AmountTypography.Chip,
             showSign = false,
         )
@@ -492,7 +532,7 @@ private fun IgnoredSummaryCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Tokens.Radius.md))
+            .clip(RoundedCornerShape(Tokens.Radius.lg))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onToggle)
             .padding(horizontal = Tokens.Spacing.md, vertical = Tokens.Spacing.md),
@@ -533,7 +573,7 @@ private fun IgnoredNotificationItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Tokens.Spacing.md, vertical = Tokens.Spacing.sm),
+            .padding(horizontal = Tokens.Spacing.md, vertical = Tokens.Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -555,6 +595,37 @@ private fun IgnoredNotificationItem(
             text = "恢复",
             onClick = onRestore,
         )
+    }
+}
+
+/** 来源 App 图标：按包名归类到支付/短信/通用通知，矢量渲染（替代正文首字符 hack）。 */
+@Composable
+private fun SourceIcon(packageName: String) {
+    Box(
+        modifier = Modifier
+            .size(Tokens.Avatar.md)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = sourceIconFor(packageName),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(Tokens.IconSize.sm),
+        )
+    }
+}
+
+private fun sourceIconFor(packageName: String): ImageVector {
+    val p = packageName.lowercase()
+    return when {
+        p.contains("sms") || p.contains("mms") || p.contains("message") ||
+            p.contains("conversation") || p.contains("messaging") -> Icons.Outlined.Sms
+        p.contains("alipay") || p.contains("tencent.mm") || p.contains("bank") ||
+            p.contains("wallet") || p.contains("pay") || p.contains("unionpay") ->
+            Icons.Outlined.AccountBalanceWallet
+        else -> Icons.Outlined.Notifications
     }
 }
 

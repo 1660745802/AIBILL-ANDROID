@@ -205,6 +205,7 @@ fun AiBillNavHost(
             composable<Route.NotificationCenter> {
                 NotificationCenterScreen(
                     onBack = { navController.popBackStack() },
+                    onNavigateToPermissionGuide = { navController.navigateToPermissionGuide() },
                 )
             }
             composable<Route.Settings> {

@@ -1,35 +1,23 @@
 package com.aibill.android.presentation.ui.transactions
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.style.TextOverflow
 import com.aibill.android.domain.model.Transaction
 import com.aibill.android.domain.model.TransactionType
 import com.aibill.android.presentation.components.AmountText
-import com.aibill.android.presentation.components.CategoryAvatar
+import com.aibill.android.presentation.components.TransactionRow
 import com.aibill.android.presentation.theme.AmountTypography
 import com.aibill.android.presentation.theme.AppTextStyles
 import com.aibill.android.presentation.theme.Tokens
@@ -100,6 +88,10 @@ internal fun DateHeader(
                 }
             }
         }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+            thickness = Tokens.Border.hairline,
+        )
     }
 }
 
@@ -114,7 +106,6 @@ internal fun DateHeader(
  * @param onClick 单击：进入详情
  * @param onLongClick 长按：弹出底部操作菜单
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun TransactionItem(
     transaction: Transaction,
@@ -122,76 +113,13 @@ internal fun TransactionItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.985f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "txItemPressScale",
+    // 统一到共享 [TransactionRow]：同一套头像/分类/描述/金额/时间/自动 Pill 解剖，
+    // 仅水平留白用整页 gutter（screenHorizontal），长按交给上游操作菜单。
+    TransactionRow(
+        transaction = transaction,
+        modifier = modifier,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        horizontalPadding = Tokens.Spacing.screenHorizontal,
     )
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .padding(
-                horizontal = Tokens.Spacing.screenHorizontal,
-                vertical = Tokens.Spacing.listItemVertical,
-            )
-            .scale(scale),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CategoryAvatar(
-            icon = transaction.categoryIcon,
-            modifier = Modifier.size(Tokens.Avatar.lg),
-        )
-
-        Spacer(modifier = Modifier.width(Tokens.Spacing.md))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = transaction.categoryName ?: "未分类",
-                style = AppTextStyles.ListTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!transaction.description.isNullOrBlank()) {
-                Text(
-                    text = transaction.description,
-                    style = AppTextStyles.ListSubtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(Tokens.Spacing.sm))
-
-        Column(horizontalAlignment = Alignment.End) {
-            AmountText(
-                amount = transaction.amount,
-                type = transaction.type,
-                style = AmountTypography.Row,
-                showSign = true,
-            )
-            transaction.time?.let { time ->
-                Text(
-                    text = time,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
 }

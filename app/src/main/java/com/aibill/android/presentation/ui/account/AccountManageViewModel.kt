@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,8 +22,14 @@ class AccountManageViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
 ) : ViewModel() {
 
+    // 首帧加载态：observeAccounts 首次发射前沿用 true，发射后翻 false（粘性，
+    // 回到本页不再闪加载）。区分「正在加载」与「真的没有账户」。
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
     val accounts: StateFlow<List<Account>> =
         accountRepository.observeAccounts()
+            .onEach { _isLoading.value = false }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _toastMessage = MutableStateFlow<String?>(null)

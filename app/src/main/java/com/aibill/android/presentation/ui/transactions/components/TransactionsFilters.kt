@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.aibill.android.domain.model.Category
 import com.aibill.android.presentation.components.AppChip
@@ -384,6 +385,9 @@ private fun DateRangePickerDialog(
     onConfirm: (Long, Long) -> Unit,
 ) {
     val dateRangePickerState = rememberDateRangePickerState()
+    // 日历高度随屏幕自适应并夹在合理区间，避免小屏设备上溢出
+    val pickerHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.62f)
+        .coerceIn(360.dp, 560.dp)
     androidx.compose.material3.DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -402,7 +406,7 @@ private fun DateRangePickerDialog(
     ) {
         androidx.compose.material3.DateRangePicker(
             state = dateRangePickerState,
-            modifier = Modifier.height(500.dp),
+            modifier = Modifier.height(pickerHeight),
         )
     }
 }

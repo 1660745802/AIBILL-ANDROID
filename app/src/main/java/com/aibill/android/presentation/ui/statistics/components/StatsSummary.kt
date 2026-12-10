@@ -57,8 +57,7 @@ fun SummaryCard(
     AppHeroCard(
         modifier = modifier,
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        accent = if (isExpense) MaterialTheme.semantic.expense else MaterialTheme.semantic.income,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

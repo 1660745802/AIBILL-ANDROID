@@ -21,11 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,6 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.aibill.android.presentation.components.AppCard
 import com.aibill.android.presentation.components.AppTopBar
 import com.aibill.android.presentation.components.GroupedDivider
 import com.aibill.android.presentation.components.GroupedList
@@ -66,7 +67,8 @@ import com.aibill.android.util.BatteryOptimizationHelper
  * 改造后的三条设计决策：
  * 1. **顶部给出总体进度**（"已开启 2 / 4"）+ 一条进度条，让用户知道"快好了"，
  *    而不是面对一堵红色的墙。
- * 2. **已开启的项自动折叠到底部**，视线优先落在还没做的上。
+ * 2. **已开启的项收起动作按钮、只留 ✓ 状态**，未开启的项才显示「去开启」，
+ *    视线自然落在还没做的上（列表按分区分组、固定顺序，不做自动重排）。
  * 3. 状态不只用颜色区分，还带 ✓/⚠ 图标 + 明确的动作按钮文案
  *    （"去开启" / "去设置"），不靠用户猜。
  *
@@ -264,7 +266,7 @@ fun PermissionGuideScreen(
                         isGranted = null,
                         actionText = "我知道了",
                         alwaysShowAction = true,
-                        onAction = { /* 无法程序化打开最近任务面板 */ },
+                        onAction = onBack,
                     )
                 }
 
@@ -313,13 +315,7 @@ private fun ProgressSummary(
         label = "permissionProgress",
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Tokens.Radius.lg))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(Tokens.Spacing.lg),
-    ) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = if (allGranted) Icons.Default.CheckCircle
@@ -351,7 +347,7 @@ private fun ProgressSummary(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(Tokens.Chart.progressHeight * 2)
+                .height(Tokens.Spacing.sm)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
@@ -374,12 +370,9 @@ private fun ProgressSummary(
 @Composable
 private fun ListenerNotConnectedCard(onGoSettings: () -> Unit) {
     val semantics = MaterialTheme.semantic
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Tokens.Radius.lg))
-            .background(semantics.dangerContainer)
-            .padding(Tokens.Spacing.lg),
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = semantics.dangerContainer,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -410,7 +403,7 @@ private fun ListenerNotConnectedCard(onGoSettings: () -> Unit) {
 /**
  * 单个权限项。
  *
- * @param isGranted true=已开启 / false=未开启 / null=无法自动检测（不显示状态图标，
+ * @param isGranted true=已开启 / false=未开启 / null=无法自动检测（显示中性 ? 图标，
  *   但仍然给一个「去设置」按钮——用户需要知道去哪做）
  */
 @Composable
@@ -458,6 +451,13 @@ private fun PermissionItem(
                     imageVector = Icons.Default.WarningAmber,
                     contentDescription = "未开启",
                     tint = stateColor,
+                    modifier = Modifier.size(Tokens.IconSize.md),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Outlined.HelpOutline,
+                    contentDescription = "需手动设置",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Tokens.IconSize.md),
                 )
             }
